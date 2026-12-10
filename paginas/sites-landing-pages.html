@@ -977,8 +977,8 @@ function substituirPlaceholders(texto,p){
     const padrao=valorPadraoCampo(ph);
     const contextual=valorProjetoParaPlaceholder(ph,projeto);
     const globais=(typeof window.lerVariaveisGlobais==='function'?window.lerVariaveisGlobais():{});
-    const chave=String(ph).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
-    const globalValor=/publico|audiencia/.test(chave)?globais.publico:/objetivo|meta/.test(chave)?globais.objetivo:/concorrente/.test(chave)?globais.concorrente:'';
+    const chave=String(ph).toLowerCase();
+    const globalValor=/publico|público|audiencia/.test(chave)?globais.publico:/objetivo|meta/.test(chave)?globais.objetivo:/concorrente/.test(chave)?globais.concorrente:'';
     const valor=manual&&manual!==padrao?manual:(globalValor||contextual||manual||padrao);
     if(valor)t=t.split('['+ph+']').join(valor);
   });
