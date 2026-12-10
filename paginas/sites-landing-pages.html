@@ -976,7 +976,7 @@ function substituirPlaceholders(texto,p){
     const manual=(el&&el.value.trim())||'';
     const padrao=valorPadraoCampo(ph);
     const contextual=valorProjetoParaPlaceholder(ph,projeto);
-    const globais=lerVariaveisGlobais();
+    const globais=(typeof window.lerVariaveisGlobais==='function'?window.lerVariaveisGlobais():{});
     const chave=String(ph).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
     const globalValor=/publico|audiencia/.test(chave)?globais.publico:/objetivo|meta/.test(chave)?globais.objetivo:/concorrente/.test(chave)?globais.concorrente:'';
     const valor=manual&&manual!==padrao?manual:(globalValor||contextual||manual||padrao);
@@ -1006,7 +1006,30 @@ Esta regra é INEGOCIÁVEL para qualquer alteração no site/sistema.
 
 OBJETIVO: permitir que o usuário veja imediatamente se a IA realmente aplicou a atualização. A mudança da versão é parte da validação da entrega, não é opcional.`;
 
-function textoFinal(id){const p=getItem(id);if(!p)return'';return incluirContextoProjetoAtivo(substituirPlaceholders(textoBase(id),p)+\n\n'--- FORMATO DA ENTREGA ---\\nOrganize a resposta em: resumo executivo; evidências encontradas; problemas confirmados; oportunidades; prioridades (impacto x esforço); plano de ação; riscos e dependências.\\n\\nEXEMPLO DE SAÍDA (modelo ilustrativo):\\n1. Achado: menu difícil de localizar.\\n   Evidência: usuário precisa abrir 3 níveis para encontrar contato.\\n   Prioridade: alta.\\n   Ação: simplificar a navegação e validar no celular.\\n   Status: confirmado / oportunidade / não verificado.\\n\\nCHECKLIST DE CONFERÊNCIA — marque cada item como VERIFICADO, NÃO VERIFICADO ou NÃO SE APLICA; não presuma testes que não foram executados:\\n[ ] Estrutura e conteúdo analisados\\n[ ] Desktop verificado\\n[ ] Mobile verificado\\n[ ] Links, botões e formulários testados\\n[ ] Acessibilidade e desempenho avaliados\\n[ ] Evidências e limitações registradas\\n[ ] Itens não verificados explicitamente identificados'))}
+function textoFinal(id){
+  const p=getItem(id);if(!p)return'';
+  const base=substituirPlaceholders(textoBase(id),p);
+  const complemento=`
+\n\n--- FORMATO DA ENTREGA ---
+Organize a resposta em: resumo executivo; evidências encontradas; problemas confirmados; oportunidades; prioridades (impacto x esforço); plano de ação; riscos e dependências.
+
+EXEMPLO DE SAÍDA (modelo ilustrativo):
+1. Achado: menu difícil de localizar.
+   Evidência: usuário precisa abrir 3 níveis para encontrar contato.
+   Prioridade: alta.
+   Ação: simplificar a navegação e validar no celular.
+   Status: confirmado / oportunidade / não verificado.
+
+CHECKLIST DE CONFERÊNCIA — marque cada item como VERIFICADO, NÃO VERIFICADO ou NÃO SE APLICA; não presuma testes que não foram executados:
+[ ] Estrutura e conteúdo analisados
+[ ] Desktop verificado
+[ ] Mobile verificado
+[ ] Links, botões e formulários testados
+[ ] Acessibilidade e desempenho avaliados
+[ ] Evidências e limitações registradas
+[ ] Itens não verificados explicitamente identificados`;
+  return incluirContextoProjetoAtivo(base+complemento);
+}
 function textoFinalJornada(p){if(!p)return'';const base=p.id==='clareza-projeto'?String(p.prompt||''):substituirPlaceholders(String(p.prompt||''),p);return incluirContextoProjetoAtivo(REGRA_VERSAO_JORNADA+'\n\n--- INÍCIO DO PROMPT DA ETAPA ---\n'+base)}
 
 // ===== AÇÕES =====
