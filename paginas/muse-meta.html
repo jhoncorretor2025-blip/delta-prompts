@@ -3,21 +3,108 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Prompts prontos para usar o Muse, agente pessoal de IA da Meta, em tarefas, organização, pesquisa, trabalho e produtividade.">
-<meta name="delta-version" content="V1.01">
-<title>Muse da Meta — Prompts Prontos | Delta Prompts V1.01</title>
+<meta name="delta-version" content="V1.02">
+<title>Muse da Meta — Prompts Prontos | Delta Prompts V1.02</title>
 <link rel="icon" href="/delta-prompts/favicon.ico"><link rel="stylesheet" href="/delta-prompts/style.css"><link rel="stylesheet" href="/delta-prompts/css/melhoriaspaginas.css">
 <style>
 :root{--muse:#246bce}.muse-wrap{width:min(1120px,calc(100% - 28px));margin:28px auto 90px}.muse-hero{padding:clamp(22px,4vw,38px);border-radius:22px;background:linear-gradient(135deg,#eaf3ff,#f1edff);border:1px solid #d8e5fb;margin-bottom:18px}.kicker{font-size:12px;font-weight:900;letter-spacing:.08em;color:#2459a6}.muse-hero h1{font-size:clamp(29px,5vw,45px);line-height:1.08;margin:10px 0}.muse-hero p{max-width:820px;line-height:1.65;color:#566078;margin:0}.notice{padding:14px 16px;border-radius:14px;background:#fff;border:1px solid #e3e9f4;margin-top:16px;font-size:13px;line-height:1.6}.intro-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.intro-card{padding:15px;border:1px solid #e4e8f0;border-radius:15px;background:#fff}.intro-card strong{display:block;margin-bottom:5px}.intro-card span{font-size:13px;color:#667085;line-height:1.5}.search{box-sizing:border-box;width:100%;padding:14px 16px;border:2px solid var(--muse);border-radius:13px;font:inherit;background:var(--bg-card,#fff);color:inherit;margin:8px 0 12px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:17px}.filters button{border:1px solid var(--border,#e5e7ef);border-radius:999px;padding:9px 13px;background:var(--bg-card,#fff);color:inherit;font:inherit;font-size:13px;font-weight:800;cursor:pointer}.filters button.active{background:var(--muse);color:#fff}.prompt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.prompt-card{display:flex;flex-direction:column;gap:9px;padding:18px;border:1px solid var(--border,#e5e7ef);border-radius:17px;background:var(--bg-card,#fff);min-width:0}.prompt-card h2{font-size:17px;margin:0}.prompt-card p{font-size:13px;line-height:1.5;color:#667085;margin:0}.meta{display:flex;gap:6px;flex-wrap:wrap}.tag{font-size:11px;border-radius:999px;padding:4px 8px;background:#edf3ff;color:#315d9d}.prompt-text{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f9fc;border:1px solid #e5eaf2;border-radius:12px;padding:13px;font-size:13px;line-height:1.55;max-height:112px;overflow:hidden}.prompt-text.open{max-height:none}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}.actions button{border:0;border-radius:10px;padding:10px 13px;font-weight:800;cursor:pointer;background:#eaf1ff;color:#2459a6}.actions .copy{background:var(--muse);color:#fff}.empty{text-align:center;padding:28px;border:1px dashed #cbd5e1;border-radius:14px;color:#667085;grid-column:1/-1}.foot{margin-top:18px;padding:15px;border-radius:13px;background:var(--bg-card,#fff);border:1px solid var(--border,#e5e7ef);font-size:12px;line-height:1.65;color:#667085}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,25px);background:#172033;color:#fff;padding:11px 16px;border-radius:12px;opacity:0;transition:.2s;z-index:9999}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:700px){.prompt-grid{grid-template-columns:1fr}.intro-grid{grid-template-columns:1fr}.muse-hero{padding:21px}}
 [data-theme="dark"] .muse-hero{background:linear-gradient(135deg,#14233b,#211d3c);border-color:#34445e}[data-theme="dark"] .intro-card,[data-theme="dark"] .notice{background:var(--bg-card,#16213e);border-color:rgba(255,255,255,.1)}[data-theme="dark"] .prompt-text{background:#0f1728;border-color:rgba(255,255,255,.12)}[data-theme="dark"] .tag{background:#1d3558;color:#c7ddff}
+
+/* ===== V1.02: as 12 melhorias ===== */
+:root{--cat:#246bce;--cat-text:#2459a6}
+.muse-hero{background:linear-gradient(120deg,#1d4ed8 0%,#6d28d9 55%,#db2777 130%);border:0;color:#fff;position:relative;box-shadow:0 14px 34px rgba(37,60,180,.28)}
+.muse-hero .kicker{color:#dbeafe}.muse-hero h1{font-size:clamp(34px,6vw,54px);color:#fff;margin:12px 0}
+.muse-hero p{color:#e8eeff}.muse-hero .notice{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;backdrop-filter:blur(4px)}
+#theme-toggle{position:absolute;top:16px;right:16px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:9px 14px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;min-height:44px}
+#theme-toggle:hover{background:rgba(255,255,255,.28)}
+.prompt-card{border-top:5px solid var(--cat)}
+.prompt-card[data-group="pessoal"]{--cat:#0ea5e9;--cat-text:#0369a1}
+.prompt-card[data-group="trabalho"]{--cat:#f59e0b;--cat-text:#b45309}
+.prompt-card[data-group="pesquisa"]{--cat:#8b5cf6;--cat-text:#6d28d9}
+.prompt-card[data-group="compras"]{--cat:#10b981;--cat-text:#047857}
+.prompt-card[data-group="conteudo"]{--cat:#f97316;--cat-text:#c2410c}
+.prompt-card[data-group="instagram"]{--cat:#e1306c;--cat-text:#be185d}
+.prompt-card[data-group="facebook"]{--cat:#1877f2;--cat-text:#1663c7}
+.prompt-card[data-group="whatsapp"]{--cat:#25d366;--cat-text:#128c4b}
+.tag.cat{background:color-mix(in srgb,var(--cat) 15%,transparent);color:var(--cat-text);font-weight:800}
+.tag.lvl{background:#eef2ff;color:#4338ca}.tag.lvl.adv{background:#fef3c7;color:#92400e}
+.tag.time{background:#f1f5f9;color:#475569}
+.filters button::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--chip,#94a3b8);vertical-align:1px}
+.filters button[data-filter="pessoal"]{--chip:#0ea5e9}.filters button[data-filter="trabalho"]{--chip:#f59e0b}
+.filters button[data-filter="pesquisa"]{--chip:#8b5cf6}.filters button[data-filter="compras"]{--chip:#10b981}
+.filters button[data-filter="conteudo"]{--chip:#f97316}.filters button[data-filter="instagram"]{--chip:#e1306c}
+.filters button[data-filter="facebook"]{--chip:#1877f2}.filters button[data-filter="whatsapp"]{--chip:#25d366}
+.filters button[data-filter="favoritos"]{--chip:#ef4444}
+.filters button.active{background:var(--chip,#246bce);border-color:transparent;color:#fff}
+.filters button.active::before{background:#fff}
+.prompt-text{display:none;max-height:none}
+.prompt-text.open{display:block}
+.fields{display:none;flex-direction:column;gap:8px}
+.fields.open{display:flex}
+.fields label{font-size:12px;font-weight:800;color:#475569;display:flex;flex-direction:column;gap:4px}
+.fields input{box-sizing:border-box;width:100%;padding:11px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font:inherit;font-size:14px;background:#fff;color:#172033;min-height:44px}
+.fields input:focus{outline:2px solid var(--cat);border-color:var(--cat)}
+.actions button,.actions a.btn{min-height:44px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:14px}
+.actions .ready{background:#16a34a;color:#fff}
+.actions .wa{background:#dcfce7;color:#128c4b}
+.fav-btn{margin-left:auto;border:0;background:transparent;font-size:20px;cursor:pointer;padding:6px;line-height:1;min-width:44px;min-height:44px;border-radius:10px}
+.fav-btn[aria-pressed="true"]{filter:none}
+.card-top{display:flex;align-items:flex-start;gap:8px}
+.card-top .meta{flex:1}
+#pod{border-radius:18px;padding:18px;margin:16px 0;background:linear-gradient(120deg,#fff7ed,#fdf2f8);border:2px solid #fbbf24}
+#pod .pod-kicker{font-size:12px;font-weight:900;letter-spacing:.08em;color:#b45309}
+#pod h2{margin:6px 0 4px;font-size:20px}#pod p{margin:0 0 12px;color:#566078;font-size:14px;line-height:1.55}
+#recent{display:none;margin:4px 0 14px}
+#recent.show{display:block}
+#recent .recent-title{font-size:12px;font-weight:900;letter-spacing:.06em;color:#667085;margin-bottom:8px}
+#recent .recent-chips{display:flex;gap:8px;flex-wrap:wrap}
+#recent button{border:1px solid #d8e5fb;background:#eef4ff;color:#2459a6;border-radius:999px;padding:9px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:44px}
+#hamburger{display:none}
+@media(max-width:820px){
+  #menu{display:none}
+  #menu.open{display:block;position:fixed;inset:0 auto 0 0;z-index:9000;background:#fff;box-shadow:8px 0 30px rgba(0,0,0,.25);overflow-y:auto;max-width:82vw}
+  #hamburger{display:flex;align-items:center;gap:8px;position:fixed;top:12px;left:12px;z-index:9001;border:0;border-radius:12px;padding:11px 14px;background:#1d4ed8;color:#fff;font:inherit;font-weight:800;cursor:pointer;min-height:48px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  .muse-wrap{width:calc(100% - 20px);margin-top:72px}
+  .prompt-grid{grid-template-columns:1fr}
+  .intro-grid{grid-template-columns:1fr}
+  .filters button{padding:11px 14px;min-height:44px}
+  .search{padding:15px 16px;font-size:16px}
+  #theme-toggle{position:static;margin-top:14px}
+}
+/* modo escuro */
+[data-theme="dark"] body{background:#0b1220;color:#e5eaf5}
+[data-theme="dark"] .intro-card,[data-theme="dark"] .prompt-card,[data-theme="dark"] .foot{background:#131c30;border-color:rgba(255,255,255,.12);color:#e5eaf5}
+[data-theme="dark"] .prompt-card p,[data-theme="dark"] .intro-card span,[data-theme="dark"] .foot{color:#a8b3c7}
+[data-theme="dark"] .search{background:#131c30;color:#e5eaf5}
+[data-theme="dark"] .filters button{background:#131c30;color:#e5eaf5;border-color:rgba(255,255,255,.16)}
+[data-theme="dark"] .filters button.active{color:#fff}
+[data-theme="dark"] .prompt-text{background:#0a1120;border-color:rgba(255,255,255,.14);color:#dbe4f5}
+[data-theme="dark"] .tag{background:#1d3558;color:#c7ddff}
+[data-theme="dark"] .tag.cat{background:color-mix(in srgb,var(--cat) 26%,transparent);color:#fff}
+[data-theme="dark"] .tag.lvl{background:#2a2a5e;color:#c7d2fe}[data-theme="dark"] .tag.lvl.adv{background:#4a3205;color:#fde68a}
+[data-theme="dark"] .tag.time{background:#1e293b;color:#cbd5e1}
+[data-theme="dark"] .actions button{background:#1d3558;color:#c7ddff}
+[data-theme="dark"] .actions .copy{background:var(--muse);color:#fff}
+[data-theme="dark"] .actions .ready{background:#15803d;color:#fff}
+[data-theme="dark"] .actions .wa{background:#14532d;color:#bbf7d0}
+[data-theme="dark"] .fields label{color:#a8b3c7}
+[data-theme="dark"] .fields input{background:#0a1120;border-color:rgba(255,255,255,.22);color:#e5eaf5}
+[data-theme="dark"] #pod{background:linear-gradient(120deg,#2a1e05,#2b1020);border-color:#b45309}
+[data-theme="dark"] #pod p{color:#cbd5e1}
+[data-theme="dark"] #recent button{background:#16263f;border-color:rgba(255,255,255,.16);color:#c7ddff}
+[data-theme="dark"] #menu.open{background:#0f172a}
 </style>
 </head>
 <body class="category-page"><div id="menu"><div style="width:240px;min-height:100vh"></div></div><script src="/delta-prompts/menu-loader.js?v=muse-v1"></script>
+<button id="hamburger" type="button" aria-label="Abrir menu" aria-expanded="false">☰ Menu</button>
 <main class="muse-wrap">
-<section class="muse-hero"><div class="kicker">DELTA PROMPTS · V1.01</div><h1>🤖 Muse da Meta — Prompts Prontos</h1><p>Uma coleção prática de comandos para delegar tarefas ao Muse: organizar sua rotina, pesquisar, planejar projetos, cuidar de pendências e apoiar seu trabalho. Em vez de pedir apenas uma resposta, explique o resultado que deseja e deixe o agente estruturar a execução.</p><div class="notice"><strong>Como usar:</strong> copie um prompt, cole no Muse e complete os campos entre colchetes. O Muse pode trabalhar com navegador e aplicativos conectados, conforme os recursos e permissões disponíveis na sua conta. Revise e aprove ações importantes antes de permitir envios, compras ou compartilhamento de dados.</div></section>
+<section class="muse-hero"><div class="kicker">DELTA PROMPTS · V1.02</div><h1>🤖 Muse da Meta — Prompts Prontos</h1><p>Uma coleção prática de comandos para delegar tarefas ao Muse: organizar sua rotina, pesquisar, planejar projetos, cuidar de pendências e apoiar seu trabalho. Em vez de pedir apenas uma resposta, explique o resultado que deseja e deixe o agente estruturar a execução.</p><button id="theme-toggle" type="button" aria-label="Alternar modo escuro">🌙 Modo escuro</button><div class="notice"><strong>Como usar:</strong> copie um prompt, cole no Muse e ou expanda o cartão, preencha os campos na própria página e clique em “Copiar pronto”. O Muse pode trabalhar com navegador e aplicativos conectados, conforme os recursos e permissões disponíveis na sua conta. Revise e aprove ações importantes antes de permitir envios, compras ou compartilhamento de dados.</div></section>
+<section id="pod" aria-label="Prompt do dia"></section>
 <div class="intro-grid"><div class="intro-card"><strong>🎯 Peça um resultado</strong><span>Explique o objetivo final, não apenas uma tarefa isolada.</span></div><div class="intro-card"><strong>🧭 Dê contexto e limites</strong><span>Informe prazo, orçamento, preferências e o que não pode ser feito.</span></div><div class="intro-card"><strong>🔐 Aprove com cuidado</strong><span>Confira destinatários, valores, dados e ações antes de autorizar.</span></div></div>
+<div id="recent" aria-label="Usados recentemente"><div class="recent-title">🕘 USADOS RECENTEMENTE</div><div class="recent-chips" id="recent-chips"></div></div>
 <input id="search" class="search" type="search" placeholder="🔎 Buscar: imóveis, agenda, pesquisa, compras, rotina..." aria-label="Buscar prompts do Muse">
-<div class="filters" id="filters"><button class="active" data-filter="all">Todos</button><button data-filter="pessoal">Vida pessoal</button><button data-filter="trabalho">Trabalho</button><button data-filter="pesquisa">Pesquisa</button><button data-filter="compras">Compras e serviços</button><button data-filter="conteudo">Conteúdo</button><button data-filter="instagram">Instagram</button><button data-filter="facebook">Facebook</button><button data-filter="whatsapp">WhatsApp</button></div>
+<div class="filters" id="filters"><button class="active" data-filter="all">Todos</button><button data-filter="pessoal">Vida pessoal</button><button data-filter="trabalho">Trabalho</button><button data-filter="pesquisa">Pesquisa</button><button data-filter="compras">Compras e serviços</button><button data-filter="conteudo">Conteúdo</button><button data-filter="instagram">Instagram</button><button data-filter="facebook">Facebook</button><button data-filter="whatsapp">WhatsApp</button><button data-filter="favoritos">Meus favoritos</button></div>
 <div id="count" style="font-size:13px;color:#667085;font-weight:700;margin:4px 0 12px"></div>
 <section class="prompt-grid" id="grid" aria-live="polite"></section>
 <div class="foot"><strong>ℹ️ Disponibilidade e privacidade:</strong> os recursos do Muse, conectores, limites de uso e disponibilidade regional podem variar. Conecte somente os serviços necessários, conceda o menor nível de acesso possível e não envie senhas, códigos de autenticação ou informações financeiras completas no chat. Para ações externas, peça uma prévia e confirme antes da execução.</div>
@@ -71,15 +158,95 @@ var items=[
 {id:'wa09',group:'whatsapp',icon:'📢',name:'Lista de transmissão útil e respeitosa',desc:'Planeje comunicados relevantes para contatos que aceitaram recebê-los.',tags:['WhatsApp','Relacionamento'],prompt:'Planeje uma comunicação por lista de transmissão do WhatsApp Business sobre [NOVIDADE/CONTEÚDO]. Crie uma mensagem curta, personalizada e relevante, com CTA simples. Sugira segmentação por interesse e uma frequência moderada. Considere consentimento, regras atuais da plataforma e opção clara para a pessoa deixar de receber mensagens. Não dispare a campanha sem minha aprovação.'},
 {id:'wa10',group:'whatsapp',icon:'🧾',name:'Organizar conversas e próximos retornos',desc:'Transforme atendimentos em uma lista de acompanhamento.',tags:['WhatsApp','Organização'],prompt:'Com base nas conversas que eu selecionar ou autorizar você a consultar no WhatsApp, monte uma lista de acompanhamento. Para cada contato, registre apenas informações necessárias: assunto, necessidade, status, última interação, próxima ação e data sugerida de retorno. Destaque conversas sem resposta e pendências. Não envie mensagens, arquive chats ou compartilhe dados sem aprovação.'}
 ];
+
+var LEVELS={rotina:['Iniciante','5 min'],pendencias:['Iniciante','5 min'],metas:['Intermediário','10 min'],lembretes:['Iniciante','3 min'],imoveis:['Avançado','10 min'],followup:['Intermediário','5 min'],email:['Intermediário','5 min'],reuniao:['Iniciante','5 min'],pesquisa:['Avançado','15 min'],precos:['Iniciante','5 min'],servicos:['Iniciante','5 min'],conteudo:['Intermediário','10 min'],documento:['Intermediário','5 min'],monitorar:['Avançado','5 min'],ig01:['Intermediário','10 min'],ig02:['Iniciante','5 min'],ig03:['Iniciante','5 min'],ig04:['Iniciante','3 min'],ig05:['Avançado','10 min'],ig06:['Intermediário','10 min'],ig07:['Iniciante','5 min'],ig08:['Intermediário','5 min'],ig09:['Avançado','10 min'],ig10:['Iniciante','5 min'],fb01:['Intermediário','10 min'],fb02:['Iniciante','5 min'],fb03:['Iniciante','3 min'],fb04:['Intermediário','10 min'],fb05:['Iniciante','5 min'],fb06:['Intermediário','10 min'],fb07:['Iniciante','5 min'],fb08:['Iniciante','5 min'],fb09:['Avançado','10 min'],fb10:['Intermediário','10 min'],wa01:['Iniciante','3 min'],wa02:['Intermediário','10 min'],wa03:['Intermediário','5 min'],wa04:['Iniciante','3 min'],wa05:['Iniciante','3 min'],wa06:['Iniciante','5 min'],wa07:['Iniciante','3 min'],wa08:['Intermediário','5 min'],wa09:['Intermediário','5 min'],wa10:['Intermediário','10 min']};
 var grid=document.getElementById('grid'),search=document.getElementById('search'),filters=document.getElementById('filters'),count=document.getElementById('count'),active='all';
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var favs=lsGet('muse-meta-favs',[]),recent=lsGet('muse-meta-recent',[]);
 function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function render(){var q=norm(search.value),found=items.filter(function(x){return(active==='all'||x.group===active)&&norm([x.name,x.desc,x.tags.join(' '),x.prompt].join(' ')).includes(q)});count.textContent=found.length+' de '+items.length+' prompts';grid.innerHTML=found.length?found.map(function(x){return '<article class="prompt-card"><div class="meta"><span class="tag">'+x.icon+' '+esc(x.tags[0])+'</span><span class="tag">Muse</span></div><h2>'+esc(x.name)+'</h2><p>'+esc(x.desc)+'</p><div class="prompt-text" id="prompt-'+x.id+'">'+esc(x.prompt)+'</div><div class="actions"><button class="copy" data-copy="'+x.id+'">📋 Copiar prompt</button><button data-expand="'+x.id+'">Ver completo</button></div></article>'}).join(''):'<div class="empty">Nenhum prompt encontrado. Tente outra palavra ou categoria.</div>'}
+function fieldsOf(x){var seen={},out=[],m,re=/\[([^\]]+)\]/g;while((m=re.exec(x.prompt))){if(!seen[m[1]]){seen[m[1]]=1;out.push(m[1])}}return out}
+function filledText(x,card){var t=x.prompt;if(card){card.querySelectorAll('.fields input').forEach(function(inp){var v=inp.value.trim();if(v)t=t.split('['+inp.dataset.field+']').join(v)})}return t}
+function waHref(t){return 'https://wa.me/?text='+encodeURIComponent(t)}
+function cardHTML(x){var lv=LEVELS[x.id]||['Iniciante','5 min'],fav=favs.indexOf(x.id)>=0;
+ var flds=fieldsOf(x).map(function(f){return '<label>'+esc(f)+'<input type="text" data-field="'+esc(f)+'" placeholder="Digite aqui (opcional)"></label>'}).join('');
+ return '<article class="prompt-card" data-group="'+x.group+'" id="card-'+x.id+'">'
+ +'<div class="card-top"><div class="meta"><span class="tag cat">'+x.icon+' '+esc(x.tags[0])+'</span><span class="tag">Muse</span>'
+ +'<span class="tag lvl'+(lv[0]==='Avançado'?' adv':'')+'">'+(lv[0]==='Avançado'?'🚀':'🌱')+' '+lv[0]+'</span><span class="tag time">⏱️ '+lv[1]+'</span></div>'
+ +'<button class="fav-btn" type="button" data-fav="'+x.id+'" aria-pressed="'+fav+'" aria-label="Favoritar '+esc(x.name)+'" title="Favoritar">'+(fav?'❤️':'🤍')+'</button></div>'
+ +'<h2>'+esc(x.name)+'</h2><p>'+esc(x.desc)+'</p>'
+ +'<div class="prompt-text" id="prompt-'+x.id+'">'+esc(x.prompt)+'</div>'
+ +(flds?'<div class="fields" id="fields-'+x.id+'">'+flds+'</div>':'')
+ +'<div class="actions"><button class="copy" data-copy="'+x.id+'">📋 Copiar prompt</button>'
+ +'<button data-expand="'+x.id+'">Ver completo</button>'
+ +(flds?'<button class="ready" data-ready="'+x.id+'">✅ Copiar pronto</button>':'')
+ +'<a class="btn wa" data-wa="'+x.id+'" href="'+waHref(x.prompt)+'" target="_blank" rel="noopener">💬 WhatsApp</a></div></article>'}
+function render(){var q=norm(search.value),found=items.filter(function(x){
+  var okGroup=active==='all'||(active==='favoritos'?favs.indexOf(x.id)>=0:x.group===active);
+  return okGroup&&norm([x.name,x.desc,x.tags.join(' '),x.prompt].join(' ')).includes(q)});
+ count.textContent=found.length+' de '+items.length+' prompts';
+ grid.innerHTML=found.length?found.map(cardHTML).join(''):(active==='favoritos'&&!q?'<div class="empty">Você ainda não favoritou nenhum prompt. Toque no coração 🤍 de um cartão para guardar aqui.</div>':'<div class="empty">Nenhum prompt encontrado. Tente outra palavra ou categoria.</div>')}
+function pushRecent(id){recent=[id].concat(recent.filter(function(r){return r!==id})).slice(0,5);lsSet('muse-meta-recent',recent);renderRecent()}
+function renderRecent(){var box=document.getElementById('recent'),chips=document.getElementById('recent-chips');
+ var list=recent.map(function(id){return items.find(function(i){return i.id===id})}).filter(Boolean);
+ box.classList.toggle('show',list.length>0);
+ chips.innerHTML=list.map(function(x){return '<button type="button" data-goto="'+x.id+'">'+x.icon+' '+esc(x.name)+'</button>'}).join('')}
+function gotoCard(id){active='all';search.value='';filters.querySelectorAll('button').forEach(function(b){b.classList.toggle('active',b.dataset.filter==='all')});render();
+ var card=document.getElementById('card-'+id);if(!card)return;
+ var txt=document.getElementById('prompt-'+id),fld=document.getElementById('fields-'+id);
+ if(txt&&!txt.classList.contains('open')){txt.classList.add('open');if(fld)fld.classList.add('open');
+  var btn=card.querySelector('[data-expand]');if(btn)btn.textContent='Mostrar menos'}
+ card.scrollIntoView({behavior:'smooth',block:'center'})}
+function copyText(t,id,msg){var done=function(){toast(msg);if(id)pushRecent(id)};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done).catch(function(){fallback(t,done)})}else fallback(t,done)}
 filters.addEventListener('click',function(e){var b=e.target.closest('button[data-filter]');if(!b)return;active=b.dataset.filter;filters.querySelectorAll('button').forEach(function(x){x.classList.toggle('active',x===b)});render()});
 search.addEventListener('input',render);
-grid.addEventListener('click',function(e){var c=e.target.closest('[data-copy]'),v=e.target.closest('[data-expand]');if(c){var x=items.find(function(i){return i.id===c.dataset.copy});if(x){var done=function(){toast('Prompt copiado! Agora é só colar no Muse.');};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(x.prompt).then(done).catch(function(){fallback(x.prompt,done)})}else fallback(x.prompt,done)}}if(v){var el=document.getElementById('prompt-'+v.dataset.expand);el.classList.toggle('open');v.textContent=el.classList.contains('open')?'Mostrar menos':'Ver completo'}});
+document.getElementById('recent-chips').addEventListener('click',function(e){var b=e.target.closest('[data-goto]');if(b)gotoCard(b.dataset.goto)});
+grid.addEventListener('click',function(e){
+ var c=e.target.closest('[data-copy]'),v=e.target.closest('[data-expand]'),r=e.target.closest('[data-ready]'),f=e.target.closest('[data-fav]'),w=e.target.closest('[data-wa]');
+ if(f){var id=f.dataset.fav,i=favs.indexOf(id);
+   if(i>=0){favs.splice(i,1);toast('Removido dos favoritos.')}else{favs.push(id);toast('Adicionado aos favoritos ❤️')}
+   lsSet('muse-meta-favs',favs);
+   if(active==='favoritos')render();else{f.setAttribute('aria-pressed',i<0);f.textContent=i<0?'❤️':'🤍'}return}
+ if(c){var x=items.find(function(i){return i.id===c.dataset.copy});if(x)copyText(x.prompt,x.id,'Prompt copiado! Agora é só colar no Muse.');return}
+ if(r){var y=items.find(function(i){return i.id===r.dataset.ready});if(y)copyText(filledText(y,r.closest('.prompt-card')),y.id,'Prompt pronto copiado, com seus campos! ✅');return}
+ if(w){var z=items.find(function(i){return i.id===w.dataset.wa});if(z){w.href=waHref(filledText(z,w.closest('.prompt-card')));pushRecent(z.id)}return}
+ if(v){var el=document.getElementById('prompt-'+v.dataset.expand),fl=document.getElementById('fields-'+v.dataset.expand);
+   el.classList.toggle('open');if(fl)fl.classList.toggle('open',el.classList.contains('open'));
+   v.textContent=el.classList.contains('open')?'Mostrar menos':'Ver completo'}});
 function fallback(t,done){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){toast('Não foi possível copiar automaticamente. Selecione o texto e copie.')}a.remove()}
 var timer;function toast(t){var el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(timer);timer=setTimeout(function(){el.classList.remove('show')},2300)}
-render();
+/* prompt do dia: deterministico pela data */
+(function(){var d=new Date(),day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
+ var x=items[((day%items.length)+items.length)%items.length],lv=LEVELS[x.id]||['Iniciante','5 min'];
+ document.getElementById('pod').innerHTML='<div class="pod-kicker">⭐ PROMPT DO DIA</div><h2>'+x.icon+' '+esc(x.name)+'</h2><p>'+esc(x.desc)+' <span class="tag lvl'+(lv[0]==='Avançado'?' adv':'')+'">'+lv[0]+'</span> <span class="tag time">⏱️ '+lv[1]+'</span></p>'
+ +'<div class="actions"><button class="copy" type="button" id="pod-copy">📋 Copiar prompt</button><button type="button" id="pod-goto">Ver na lista</button></div>';
+ document.getElementById('pod-copy').addEventListener('click',function(){copyText(x.prompt,x.id,'Prompt do dia copiado! ⭐')});
+ document.getElementById('pod-goto').addEventListener('click',function(){gotoCard(x.id)})})();
+/* modo escuro */
+(function(){var btn=document.getElementById('theme-toggle');
+ function apply(t){document.documentElement.setAttribute('data-theme',t);btn.textContent=t==='dark'?'☀️ Modo claro':'🌙 Modo escuro'}
+ var saved=null;try{saved=localStorage.getItem('muse-meta-theme')}catch(e){}
+ apply(saved||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+ btn.addEventListener('click',function(){var t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+   try{localStorage.setItem('muse-meta-theme',t)}catch(e){}apply(t)})})();
+/* menu celular */
+(function(){var hb=document.getElementById('hamburger'),menu=document.getElementById('menu');
+ hb.addEventListener('click',function(){var open=menu.classList.toggle('open');hb.setAttribute('aria-expanded',open)});
+ menu.addEventListener('click',function(e){if(e.target.closest('a')){menu.classList.remove('open');hb.setAttribute('aria-expanded','false')}})})();
+/* modal de boas-vindas do site: so na primeira visita (nesta pagina) */
+(function(){var KEY='delta-welcome-seen',seen=false;try{seen=!!localStorage.getItem(KEY)}catch(e){}
+ function findModal(){var els=document.querySelectorAll('body > div, body > section');
+   for(var i=0;i<els.length;i++){var el=els[i],t=el.textContent||'';
+     if(t.indexOf('Pular por agora')>=0&&(t.indexOf('Começar')>=0||t.indexOf('Entrar com Google')>=0))return el}
+   return null}
+ function handle(){var m=findModal();if(!m)return false;
+   if(seen){m.style.display='none';document.body.style.overflow='';return true}
+   m.addEventListener('click',function(e){if(e.target.closest('button,a')){try{localStorage.setItem(KEY,'1')}catch(err){}}});
+   return true}
+ if(!handle()&&window.MutationObserver){var obs=new MutationObserver(function(){if(handle())obs.disconnect()});
+   obs.observe(document.body,{childList:true});setTimeout(function(){obs.disconnect()},8000)}})();
+render();renderRecent();
 })();
 </script></body></html>
