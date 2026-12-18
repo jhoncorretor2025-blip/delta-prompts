@@ -552,6 +552,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{
   <div style="font-size:42px">🔒</div>
   <h2 style="margin:0">Canivete protegido</h2>
   <p class="small" style="color:var(--muted);margin:0 0 6px">Digite seu PIN de 4 dígitos para continuar</p>
+  <p class="notice alerta" style="max-width:420px;margin:0">⚠️ O PIN é uma trava simples neste aparelho. Não protege contra quem tem acesso ao navegador ou aos arquivos do dispositivo.</p>
   <input type="password" inputmode="numeric" maxlength="4" id="pinInput" aria-label="Digite seu PIN de 4 dígitos" style="width:140px;text-align:center;font-size:24px;letter-spacing:10px;padding:10px;border:1px solid var(--line);border-radius:12px">
   <div id="pinErro" style="color:#dc2626;font-size:12.5px;min-height:16px"></div>
   <button type="button" onclick="recuperarPin()" style="border:0;background:none;color:var(--blue);font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer;padding:4px">Esqueci meu PIN</button>
@@ -896,11 +897,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{
 </nav>
 <button class="mobile" type="button" onclick="toggleMenu()" aria-label="Abrir menu">☰ Menu</button>
 <script>
-const APP_VERSION='8.72';const KEY='canivete-assistente-v9';let expenseView=localStorage.getItem('canivete-expense-view')||'category';
+const APP_VERSION='8.73';const KEY='canivete-assistente-v9';let expenseView=localStorage.getItem('canivete-expense-view')||'category';
 const defaults=[['Moradia','🏠','moradia'],['Alimentação','🍔','alimentacao'],['Transporte','🚗','transporte'],['Água','💧','moradia'],['Energia','⚡','moradia'],['Uber','🚕','transporte'],['Besteiras','🍫','lazer'],['Telefone','📱','tecnologia'],['Internet','🌐','tecnologia'],['Netflix','🎬','tecnologia'],['Aluguel / Financiamento','🏠','moradia'],['Condomínio','🏢','moradia'],['Saúde / Farmácia','💊','saude'],['Academia','🏋️','saude'],['Roupas e Calçados','👕','pessoal'],['Higiene e Cuidados Pessoais','🧴','pessoal'],['Lazer e Entretenimento','🎮','lazer'],['Bares e Restaurantes','🍻','lazer'],['Compras para Casa','🛒','casa'],['Pets / Animais','🐶','pets'],['Manutenção do Veículo','🔧','transporte'],['Combustível','⛽','transporte'],['Educação / Cursos','📚','educacao'],['Cartão de Crédito / Parcelamentos','💳','financeiro'],['Seguros','🛡️','financeiro'],['Impostos e Taxas','🧾','financeiro'],['Investimentos','💰','financeiro'],['Empréstimos / Financiamentos','🏦','financeiro'],['Presentes','🎁','lazer'],['Viagens','✈️','lazer'],['Barbearia / Salão','💇','pessoal'],['Aplicativos e Assinaturas','📱','tecnologia'],['Manutenção da Casa','🔧','casa'],['Emergências / Imprevistos','🆘','emergencias'],['Médico / Consultas','🩺','saude'],['Exames','🔬','saude'],['Remédios','💉','saude'],['Assinaturas de IA (ChatGPT, Claude, etc)','🤖','tecnologia'],['IPTU (Imposto do Imóvel)','🏠','moradia'],['IPVA (Imposto do Veículo)','🚗','transporte'],['Troca de Óleo da Moto','🛠️','transporte']];
 const cats={moradia:['🏠','Moradia'],alimentacao:['🍔','Alimentação'],transporte:['🚗','Transporte'],saude:['❤️','Saúde e Bem-estar'],pessoal:['👤','Pessoal'],lazer:['🎮','Lazer e Entretenimento'],casa:['🏡','Casa'],pets:['🐶','Pets / Animais'],tecnologia:['📱','Tecnologia e Assinaturas'],educacao:['📚','Educação'],financeiro:['💳','Financeiro'],emergencias:['🆘','Emergências / Imprevistos']};
+function backupChaveCorrompidaCanivete(chave,bruto){if(bruto==null)return;try{localStorage.setItem(chave+'.backup-'+Date.now(),bruto);return true}catch(err){console.warn('[Canivete] Cópia corrompida não pôde ser preservada',err);return false}}
+function lerJsonCanivete(chave,tipo,fallback){let bruto;try{bruto=localStorage.getItem(chave)}catch(err){mostrarToastCanivete('⚠️ Não consegui ler os dados de '+chave+' neste aparelho. Nenhum dado foi apagado.');return fallback}if(bruto===null||bruto==='')return fallback;let valor;try{valor=JSON.parse(bruto)}catch(err){backupChaveCorrompidaCanivete(chave,bruto);mostrarToastCanivete('⚠️ Dado salvo corrompido ('+chave+'). Preservei o original quando possível; confira o backup.');return fallback}const valido=tipo==='array'?Array.isArray(valor):tipo==='object'?!!valor&&typeof valor==='object'&&!Array.isArray(valor):typeof valor===tipo;if(!valido){backupChaveCorrompidaCanivete(chave,bruto);mostrarToastCanivete('⚠️ Formato inválido em '+chave+'. Preservei o original quando possível.');return fallback}return valor}
+function salvarItemLocalStorageCanivete(chave,valor){try{localStorage.setItem(chave,valor);return true}catch(err){console.error('[Canivete] Falha ao salvar '+chave,err);mostrarToastCanivete('⚠️ Não consegui salvar neste aparelho — exporte um backup agora. Seus dados continuam na tela; não feche esta página.');return false}}
+function salvarGrupoLocalStorageCanivete(itens){const anteriores={},gravadas=[];try{itens.forEach(item=>{anteriores[item[0]]=localStorage.getItem(item[0]);localStorage.setItem(item[0],item[1]);gravadas.push(item[0])});return true}catch(err){gravadas.reverse().forEach(chave=>{try{if(anteriores[chave]===null)localStorage.removeItem(chave);else localStorage.setItem(chave,anteriores[chave])}catch(rollback){}});mostrarToastCanivete('⚠️ Não consegui salvar neste aparelho — exporte um backup agora. Seus dados continuam na tela; não feche esta página.');return false}}
 let d=load();window.d=d;window.APP_VERSION=APP_VERSION;window.__caniveteSetData=function(novo){d=novo||{};window.d=d;};
-function load(){let x=null;for(const k of [KEY,'canivete-assistente-v8','canivete-assistente-v7','canivete-assistente-v6','canivete-assistente-v5','canivete-assistente-v4','canivete-assistente-v3']){try{x=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}if(x)break}if(!x)x={salary:0,frequency:'monthly',commission:0,hasCommission:false,otherIncome:0,saved:0,bank:0,investments:0,expenses:[],benefits:[{name:'Vale-alimentação',value:0,type:'uso'},{name:'Vale-refeição',value:0,type:'uso'},{name:'Vale-transporte',value:0,type:'uso'}],goals:[]};x.expenses=x.expenses||[];x.despesasArquivadas=x.despesasArquivadas||[];defaults.forEach(a=>{const jaExiste=x.expenses.some(e=>String(e.name).toLowerCase()===a[0].toLowerCase());const foiArquivada=x.despesasArquivadas.some(e=>String(e.name).toLowerCase()===a[0].toLowerCase());if(!jaExiste&&!foiArquivada)x.expenses.push({name:a[0],icon:a[1],value:0,cat:a[2]})});x.expenses.forEach(e=>{let a=defaults.find(a=>String(a[0]).toLowerCase()===String(e.name).toLowerCase());if(a){e.icon=e.icon||a[1];e.cat=e.cat||a[2]}e.fixo=e.fixo!==false;e.vencimento=e.vencimento||null;e.quem=e.quem||'';e.compartilhada=e.compartilhada||false;e.dividirCom=e.dividirCom||'';e.reembolsado=e.reembolsado||false;e.pago=e.pago||false;e.parcelaAtual=e.parcelaAtual||null;e.totalParcelas=e.totalParcelas||null;e.fixado=e.fixado||false;e.obs=e.obs||'';e.foto=e.foto||null;e.formaPagamento=e.formaPagamento||((e.totalParcelas&&Number(e.totalParcelas)>1)?'cartao':'avista');e.dataPagamento=e.dataPagamento||'';if(!e.tipoDespesa){e.tipoDespesa=(e.totalParcelas&&Number(e.totalParcelas)>1)?'parcelada':(e.fixo!==false?'fixa':'ocasional')}e.fixo=e.tipoDespesa!=='ocasional'});x.benefits=x.benefits||[];x.goals=x.goals||[];x.hasCommission=!!x.hasCommission;x.dividas=x.dividas||[];x.historico=x.historico||[];x.categoriasCustom=x.categoriasCustom||[];x.pessoas=x.pessoas||[];x.lastSaved=x.lastSaved||null;x.payDay1=x.payDay1||null;x.payDay2=x.payDay2||null;x.compras=x.compras||[];x.diaFechamentoFatura=x.diaFechamentoFatura||null;x.coresCategorias=x.coresCategorias||{};x.historicoPorCategoria=x.historicoPorCategoria||[];return x}
+function load(){let x=null;for(const k of [KEY,'canivete-assistente-v8','canivete-assistente-v7','canivete-assistente-v6','canivete-assistente-v5','canivete-assistente-v4','canivete-assistente-v3']){x=lerJsonCanivete(k,'object',null);if(x)break}if(!x)x={salary:0,frequency:'monthly',commission:0,hasCommission:false,otherIncome:0,saved:0,bank:0,investments:0,expenses:[],benefits:[{name:'Vale-alimentação',value:0,type:'uso'},{name:'Vale-refeição',value:0,type:'uso'},{name:'Vale-transporte',value:0,type:'uso'}],goals:[]};x.expenses=x.expenses||[];x.despesasArquivadas=x.despesasArquivadas||[];defaults.forEach(a=>{const jaExiste=x.expenses.some(e=>String(e.name).toLowerCase()===a[0].toLowerCase());const foiArquivada=x.despesasArquivadas.some(e=>String(e.name).toLowerCase()===a[0].toLowerCase());if(!jaExiste&&!foiArquivada)x.expenses.push({name:a[0],icon:a[1],value:0,cat:a[2]})});x.expenses.forEach(e=>{let a=defaults.find(a=>String(a[0]).toLowerCase()===String(e.name).toLowerCase());if(a){e.icon=e.icon||a[1];e.cat=e.cat||a[2]}e.fixo=e.fixo!==false;e.vencimento=e.vencimento||null;e.quem=e.quem||'';e.compartilhada=e.compartilhada||false;e.dividirCom=e.dividirCom||'';e.reembolsado=e.reembolsado||false;e.pago=e.pago||false;e.parcelaAtual=e.parcelaAtual||null;e.totalParcelas=e.totalParcelas||null;e.fixado=e.fixado||false;e.obs=e.obs||'';e.foto=e.foto||null;e.formaPagamento=e.formaPagamento||((e.totalParcelas&&Number(e.totalParcelas)>1)?'cartao':'avista');e.dataPagamento=e.dataPagamento||'';if(!e.tipoDespesa){e.tipoDespesa=(e.totalParcelas&&Number(e.totalParcelas)>1)?'parcelada':(e.fixo!==false?'fixa':'ocasional')}e.fixo=e.tipoDespesa!=='ocasional'});x.benefits=x.benefits||[];x.goals=x.goals||[];x.hasCommission=!!x.hasCommission;x.dividas=x.dividas||[];x.historico=x.historico||[];x.categoriasCustom=x.categoriasCustom||[];x.pessoas=x.pessoas||[];x.lastSaved=x.lastSaved||null;x.payDay1=x.payDay1||null;x.payDay2=x.payDay2||null;x.compras=x.compras||[];x.diaFechamentoFatura=x.diaFechamentoFatura||null;x.coresCategorias=x.coresCategorias||{};x.historicoPorCategoria=x.historicoPorCategoria||[];return x}
 let _timeoutIndicadorSalvo=null;
 // ---------- Melhoria: cor de destaque customizavel (alem de claro/escuro) ----------
 const CORES_TEMA_CANIVETE=[
@@ -914,7 +919,7 @@ const CORES_TEMA_CANIVETE=[
 function aplicarCorTema(cor){
   document.documentElement.style.setProperty('--blue',cor.valor);
   document.documentElement.style.setProperty('--blue2',cor.valor2);
-  try{localStorage.setItem('canivete-cor-tema',cor.valor)}catch(e){}
+  salvarItemLocalStorageCanivete('canivete-cor-tema',cor.valor);
   renderSeletorCorTema();
 }
 function renderSeletorCorTema(){
@@ -1015,7 +1020,7 @@ function save(){
   }catch(err){
     if(!_caniveteFalhaLocalStorage){
       _caniveteFalhaLocalStorage=true;
-      setTimeout(()=>mostrarToastCanivete('⚠️ Não foi possível salvar no armazenamento principal do navegador. Não feche esta página; exporte um backup e libere espaço antes de continuar.'),0);
+      setTimeout(()=>mostrarToastCanivete('⚠️ Não consegui salvar neste aparelho — exporte um backup agora. Seus dados continuam na tela; não feche esta página.'),0);
     }
   }
   try{agendarSyncNuvem()}catch(err){}
@@ -1136,7 +1141,7 @@ function renderLembreteBackup(){
   els.forEach(el=>el.innerHTML=html);
 }
 function dispensarLembreteBackup(){
-  localStorage.setItem('canivete-lembrete-backup-dispensado',String(Date.now()));
+  if(!salvarItemLocalStorageCanivete('canivete-lembrete-backup-dispensado',String(Date.now())))return;
   renderLembreteBackup();
 }
 function importarBackupCompleto(arquivo){
@@ -1371,12 +1376,12 @@ function renderResumoTudo(){
   </div>`;
 }
 function lerCategoriasOcultasResumo(){
-  try{return JSON.parse(localStorage.getItem('canivete-resumo-ocultas'))||[]}catch(e){return[]}
+  return lerJsonCanivete('canivete-resumo-ocultas','array',[])
 }
 function toggleCategoriaResumo(cat,mostrar){
   let ocultas=lerCategoriasOcultasResumo();
   if(mostrar)ocultas=ocultas.filter(c=>c!==cat);else if(!ocultas.includes(cat))ocultas.push(cat);
-  localStorage.setItem('canivete-resumo-ocultas',JSON.stringify(ocultas));
+  if(!salvarItemLocalStorageCanivete('canivete-resumo-ocultas',JSON.stringify(ocultas)))return;
   renderResumoTudo();
   document.getElementById('personalizarResumoPainel').style.display='block';
 }
@@ -1404,7 +1409,7 @@ function expenseRow(e,cls='expense-row'){
   const detalheClasse=(cls==='list-row'&&!detalhesAbertosLista.has(e.i))?' detalhe-oculto':'';return `<div class="${cls}"><div class="icon">${e.icon||'🧾'}</div><input class="expense-name ${cls==='list-row'?'list-name':''}" aria-label="Nome da despesa" value="${safe(e.name)}" oninput="d.expenses[${e.i}].name=this.value;save()" onblur="checarDuplicata(${e.i});sugerirCategoriaSeNecessario(${e.i})"><input class="expense-value" type="number" min="0" step="0.01" inputmode="decimal" aria-label="Valor mensal da despesa" value="${n(e.value)}" oninput="d.expenses[${e.i}].value=this.value;save();refresh()" onchange="${cls==='list-row'?'renderFullList();':''}">${cls==='list-row'?`<span class="list-cat">${safe((cats[e.cat]||['🧾','Outras despesas'])[1])}</span>`:''}<div class="expense-actions-extra">${badgeVenc}${badgeParcela}${cls==='list-row'?`<button type="button" class="x" title="Editar detalhes" aria-label="Editar detalhes da despesa" onclick="toggleDetalhesDespesa(${e.i})" style="background:#f0fdf4;color:#166534;font-size:14px">✏️</button>`:''}<button type="button" class="x" title="Calcular a partir de um valor semanal" aria-label="Calcular valor mensal a partir do gasto por semana" onclick="abrirCalculoSemanal(${e.i})" style="background:#eef2ff;color:#4338ca;font-size:13px">🗓️</button><button class="x" type="button" aria-label="${e.fixado?'Desafixar':'Fixar no topo'}" title="${e.fixado?'Desafixar':'Fixar no topo'}" onclick="toggleFixarDespesa(${e.i})" style="background:${e.fixado?'#fef9c3':'#f8f9fa'};color:${e.fixado?'#854d0e':'#94a3b8'};font-size:14px">📌</button><button class="x" type="button" aria-label="Duplicar despesa" title="Duplicar" onclick="duplicarDespesa(${e.i})" style="background:#eff6ff;color:#1d4ed8;font-size:14px">📋</button><button class="x" type="button" aria-label="Remover despesa (fica guardada pra restaurar depois)" title="Remover (pode restaurar depois)" onclick="arquivarDespesa(${e.i})">×</button></div></div><div class="row${detalheClasse}${cls==='list-row'?' detalhe-despesa-'+e.i:''}" style="gap:14px;flex-wrap:wrap;padding:0 0 6px 46px;margin-top:-6px;font-size:12px;color:var(--muted)"><label style="display:flex;align-items:center;gap:5px">🔁<select onchange="d.expenses[${e.i}].tipoDespesa=this.value;d.expenses[${e.i}].fixo=this.value!=='ocasional';save();renderExpenses();renderFullList()" style="min-height:26px;padding:1px 4px;border:1px solid #d7dce5;border-radius:6px;font-size:12px"><option value="semanal" ${e.tipoDespesa==='semanal'?'selected':''}>Semanal (toda semana)</option><option value="fixa" ${e.tipoDespesa==='fixa'?'selected':''}>Fixa (todo mês)</option><option value="parcelada" ${e.tipoDespesa==='parcelada'?'selected':''}>Parcelada (tem fim)</option><option value="ocasional" ${e.tipoDespesa==='ocasional'?'selected':''}>Ocasional (sem previsão)</option><option value="semestral" ${e.tipoDespesa==='semestral'?'selected':''}>Semestral (a cada 6 meses)</option><option value="anual" ${e.tipoDespesa==='anual'?'selected':''}>Anual (renova todo ano)</option></select></label><label style="display:flex;align-items:center;gap:5px">${e.formaPagamento==='cartao'?'💳':'💵'}<select onchange="d.expenses[${e.i}].formaPagamento=this.value;save();renderExpenses();renderFullList()" style="min-height:26px;padding:1px 4px;border:1px solid #d7dce5;border-radius:6px;font-size:12px"><option value="avista" ${e.formaPagamento!=='cartao'?'selected':''}>À vista</option><option value="cartao" ${e.formaPagamento==='cartao'?'selected':''}>Cartão</option></select></label><button type="button" onclick="d.expenses[${e.i}].pago=!d.expenses[${e.i}].pago;save();renderExpenses();renderFullList();renderNotificacoes()" style="border:1px solid ${e.pago?'#bbf7d0':'#fde68a'};background:${e.pago?'#f0fdf4':'#fffbeb'};color:${e.pago?'#166534':'#92400e'};border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;cursor:pointer">${e.pago?'✅ Pago':'⏳ Pendente'}</button>${e.pago?`<label style="display:flex;align-items:center;gap:5px">📅 Pago em<input type="date" aria-label="Data em que a despesa foi paga" value="${e.dataPagamento||''}" oninput="d.expenses[${e.i}].dataPagamento=this.value;save()" style="min-height:26px;padding:2px 6px;border:1px solid #d7dce5;border-radius:6px;font-size:12px"></label>`:''}<label style="display:flex;align-items:center;gap:5px">📅 Vence dia<input type="number" min="1" max="31" placeholder="—" aria-label="Dia de vencimento da despesa" value="${e.vencimento||''}" oninput="d.expenses[${e.i}].vencimento=this.value;save();renderLembretes()" style="width:48px;min-height:26px;padding:2px 6px;border:1px solid #d7dce5;border-radius:6px"></label>${(e.tipoDespesa==='parcelada'||e.tipoDespesa==='anual'||e.tipoDespesa==='semestral')?`<label style="display:flex;align-items:center;gap:5px">📦 Parcela<input type="number" min="1" placeholder="1" aria-label="Número da parcela atual" value="${e.parcelaAtual||''}" oninput="d.expenses[${e.i}].parcelaAtual=this.value;save();renderExpenses();renderFullList()" style="width:38px;min-height:26px;padding:2px 4px;border:1px solid #d7dce5;border-radius:6px">/<input type="number" min="1" placeholder="ex: 2" aria-label="Total de parcelas" value="${e.totalParcelas||''}" oninput="d.expenses[${e.i}].totalParcelas=this.value;save();renderExpenses();renderFullList()" style="width:44px;min-height:26px;padding:2px 4px;border:1px solid #d7dce5;border-radius:6px"></label>`:''}<label style="display:flex;align-items:center;gap:5px">👤<input type="text" placeholder="quem usou/pagou?" aria-label="Quem usou ou pagou essa despesa" value="${safe(e.quem||'')}" oninput="d.expenses[${e.i}].quem=this.value;save();renderResumoPessoas()" style="width:100px;min-height:26px;padding:2px 6px;border:1px solid #d7dce5;border-radius:6px"></label><label style="display:flex;align-items:center;gap:5px" title="Etiquetas pra cruzar com outras áreas do Canivete, ex: academia, saude, viagem"><span>🏷️</span><input type="text" placeholder="tags (ex: academia, viagem)" aria-label="Etiquetas desta despesa, separadas por vírgula" value="${safe(e.tags||'')}" oninput="d.expenses[${e.i}].tags=this.value;save()" onblur="renderExpenses()" style="width:150px;min-height:26px;padding:2px 6px;border:1px solid #d7dce5;border-radius:6px"></label></div><div class="row${detalheClasse}${cls==='list-row'?' detalhe-despesa-'+e.i:''}" style="gap:14px;flex-wrap:wrap;padding:0 0 10px 46px;font-size:12px;color:var(--muted)"><label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" aria-label="Marque se essa despesa é compartilhada com a família" ${e.compartilhada?'checked':''} onchange="d.expenses[${e.i}].compartilhada=this.checked;save();renderExpenses();renderFullList();renderResumoPessoas()" style="width:14px;height:14px">👨‍👩‍👧 Compartilhada com a família</label>${e.compartilhada?`<label style="display:flex;align-items:center;gap:5px">Dividir com<input type="text" placeholder="ex: Ana, Pedro" value="${safe(e.dividirCom||'')}" oninput="d.expenses[${e.i}].dividirCom=this.value;save();renderResumoPessoas()" style="width:120px;min-height:26px;padding:2px 6px;border:1px solid #d7dce5;border-radius:6px"></label><label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" ${e.reembolsado?'checked':''} onchange="d.expenses[${e.i}].reembolsado=this.checked;save();renderResumoPessoas()" style="width:14px;height:14px">✅ Já me devolveram</label>`:''}</div><div class="row${detalheClasse}${cls==='list-row'?' detalhe-despesa-'+e.i:''}" style="gap:10px;flex-wrap:wrap;padding:0 0 10px 46px;font-size:12px;color:var(--muted);align-items:center"><input type="text" placeholder="📝 Observação (ex: aumentou por causa da viagem)" value="${safe(e.obs||'')}" oninput="d.expenses[${e.i}].obs=this.value;save()" style="flex:1;min-width:180px;min-height:26px;padding:2px 8px;border:1px solid #d7dce5;border-radius:6px">${e.foto?'<a href="'+e.foto+'" target="_blank" style="text-decoration:none;font-size:12px;color:var(--blue);font-weight:700">📎 Ver comprovante</a><button type="button" onclick="d.expenses[${e.i}].foto=null;save();renderExpenses();renderFullList()" style="border:0;background:none;color:#dc2626;cursor:pointer;font-size:12px">Remover foto</button>':'<label style="cursor:pointer;color:var(--blue);font-weight:700;font-size:12px">📎 Anexar comprovante<input type="file" accept="image/*" style="display:none" onchange="anexarComprovante(${e.i},this.files[0])"></label>'}</div>`}
 function renderExpenses(){let el=document.getElementById('expenseCategories'),groups={};let fonte=d.expenses;if(filtroDespesaBusca)fonte=fonte.filter(e=>e.name.toLowerCase().includes(filtroDespesaBusca));if(esconderZeradosAtivo)fonte=fonte.filter(e=>n(e.value)>0);if(filtroFormaPagamentoAtivo!=='todas')fonte=fonte.filter(e=>(e.formaPagamento||'avista')===filtroFormaPagamentoAtivo);if(filtroTipoDespesaAtivo!=='todas')fonte=fonte.filter(e=>(e.tipoDespesa||'fixa')===filtroTipoDespesaAtivo);if(filtroTagAtivo)fonte=fonte.filter(e=>(e.tags||'').toLowerCase().split(',').map(t=>t.trim()).includes(filtroTagAtivo.toLowerCase()));if(filtroVencidasPendentesAtivo)fonte=fonte.filter(despesaVencidaPendente);fonte.forEach((e)=>{let i=d.expenses.indexOf(e);let cat=e.cat||'outros';if(!groups[cat])groups[cat]=[];groups[cat].push({...e,i})});let order=Object.keys(cats).concat(Object.keys(groups).filter(k=>!cats[k]));const listaFiltrada=order.filter(k=>groups[k]&&groups[k].length);if((filtroDespesaBusca||filtroVencidasPendentesAtivo)&&!listaFiltrada.length){el.innerHTML=filtroVencidasPendentesAtivo?'<div class="empty">✅ Nenhuma despesa vencida e pendente encontrada.</div>':'<div class="empty">🔍 Nenhuma despesa encontrada com esse nome.</div>';renderExpenseSummary();applyExpenseView();return}el.innerHTML=listaFiltrada.map(k=>{let meta=cats[k]||['🧾','Outras despesas'],arr=groups[k],total=arr.reduce((s,e)=>s+n(e.value),0);const arrOrdenado=arr.slice().sort((a,b)=>(b.fixado?1:0)-(a.fixado?1:0));const corCat=d.coresCategorias[k];return `<div class="category${(filtroDespesaBusca||categoriasAbertas.has(k))?' open':''}" data-cat="${k}"><button class="cat-head" type="button" onclick="toggleCategory(this.parentElement)"><span class="cat-icon" style="${corCat?'background:'+corCat+'22':''}">${meta[0]}</span><span class="cat-info"><span class="cat-title">${meta[1]}</span><span class="cat-meta">${arr.length} ${arr.length===1?'item':'itens'} nesta categoria</span></span><span class="cat-total">${money(total)}</span><label class="cor-cat-label" onclick="event.stopPropagation()" title="Escolher cor desta categoria" style="width:16px;height:16px;border-radius:50%;background:${corCat||'#e5e7eb'};border:1px solid #d0d5dd;cursor:pointer;flex:0 0 auto"><input type="color" value="${corCat||'#94a3b8'}" style="opacity:0;width:0;height:0;position:absolute" onchange="d.coresCategorias['${k}']=this.value;save();renderExpenses();renderPieChart()"></label><span class="chev">›</span></button><div class="cat-body">${arrOrdenado.map(e=>expenseRow(e)).join('')}<div class="cat-footer"><span><b>Subtotal:</b> ${money(total)}</span><span class="count-badge">${arr.length} ${arr.length===1?'item':'itens'}</span></div><button class="add-mini" type="button" onclick="addExpense('${k}')">➕ Adicionar nesta categoria</button></div></div>`}).join('');renderExpenseSummary();applyExpenseView();renderSeletorTags()}
 function renderFullList(){let el=document.getElementById('expenseFullList');let itens=d.expenses.map((e,i)=>({...e,i}));if(filtroDespesaBusca)itens=itens.filter(e=>e.name.toLowerCase().includes(filtroDespesaBusca));if(esconderZeradosAtivo)itens=itens.filter(e=>n(e.value)>0);if(filtroFormaPagamentoAtivo!=='todas')itens=itens.filter(e=>(e.formaPagamento||'avista')===filtroFormaPagamentoAtivo);if(filtroTipoDespesaAtivo!=='todas')itens=itens.filter(e=>(e.tipoDespesa||'fixa')===filtroTipoDespesaAtivo);if(filtroVencidasPendentesAtivo)itens=itens.filter(despesaVencidaPendente);if(ordenarPorValorAtivo)itens=itens.slice().sort((a,b)=>n(b.value)-n(a.value));itens=itens.slice().sort((a,b)=>(b.fixado?1:0)-(a.fixado?1:0));el.innerHTML=`<div class="list-head"><span></span><span>Despesa</span><span>Valor mensal</span><span>Categoria</span><span>Ações</span></div>`+(itens.length?itens.map(e=>expenseRow(e,'list-row')).join(''):'<div class="empty">'+(filtroVencidasPendentesAtivo?'✅ Nenhuma despesa vencida e pendente encontrada.':'🔍 Nenhuma despesa encontrada com esse nome.')+'</div>');applyExpenseView()}
-function setExpenseView(mode){expenseView=mode;localStorage.setItem('canivete-expense-view',mode);renderExpenses();renderFullList()}
+function setExpenseView(mode){if(!salvarItemLocalStorageCanivete('canivete-expense-view',mode))return;expenseView=mode;renderExpenses();renderFullList()}
 function applyExpenseView(){let cat=document.getElementById('expenseCategories'),list=document.getElementById('expenseFullList'),b1=document.getElementById('viewCat'),b2=document.getElementById('viewList');if(!cat||!list)return;cat.classList.toggle('view-hidden',expenseView!=='category');list.classList.toggle('show',expenseView==='list');b1.classList.toggle('active',expenseView==='category');b2.classList.toggle('active',expenseView==='list')}
 let categoriasAbertas=new Set();
 function toggleCategory(el){const cat=el.dataset.cat;el.classList.toggle('open');if(el.classList.contains('open'))categoriasAbertas.add(cat);else categoriasAbertas.delete(cat)}
@@ -2300,7 +2305,7 @@ function gerarConfigNotificacoes(){
   // v8.38: datas com dia certo para o robô de alertas (documentos e veículo)
   const datas=[];const vistos=new Set();
   const addData=(nome,data,tipo,avisos)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(data||'')))return;const k=nome+'|'+data;if(vistos.has(k))return;vistos.add(k);datas.push({nome:String(nome).slice(0,80),data,tipo,avisos})};
-  let datasImportantes=[];try{datasImportantes=JSON.parse(localStorage.getItem('canivete-datas'))||[]}catch(e){}
+  const datasImportantes=lerJsonCanivete('canivete-datas','array',[]);
   const ehDocumento=/\b(cnh|habilita|ipva|licenciament|passaporte|rg\b|identidade|seguro|vistoria|t[ií]tulo de eleitor|alvar[aá]|certid[aã]o|garantia|contrato)/i;
   datasImportantes.forEach(x=>{if(!x||x.tipo==='aniversario')return;if(x.tipo==='documento'||x.tipo==='garantia'||ehDocumento.test(x.nome||''))addData(x.nome||'Documento',x.data,'documento',[30,15,7,1,0])});
   const carro=(d.veiculoNome||'veículo').trim();
@@ -2392,7 +2397,7 @@ function toggleOrdemCompras(){
 
 // ===== #8 PIN DE ACESSO =====
 function configurarPin(){
-  const pinAtual=localStorage.getItem('canivete-pin');
+  let pinAtual=null;try{pinAtual=localStorage.getItem('canivete-pin')}catch(err){mostrarToastCanivete('Não foi possível acessar o PIN neste aparelho.');return}
   if(pinAtual){
     confirmarCanivete('Já existe um PIN configurado. Deseja remover a proteção?',()=>{
       localStorage.removeItem('canivete-pin');
@@ -2410,9 +2415,7 @@ function configurarPin(){
   if(!pergunta){mostrarToastCanivete('PIN não foi salvo — a pergunta de segurança é obrigatória, pra você não ficar trancado(a) fora depois.');return}
   const resposta=prompt('Agora digite a resposta dessa pergunta (guarde bem, ela é a única forma de recuperar o PIN):');
   if(!resposta){mostrarToastCanivete('PIN não foi salvo — a resposta de segurança é obrigatória.');return}
-  localStorage.setItem('canivete-pin',novo);
-  localStorage.setItem('canivete-pin-pergunta',pergunta);
-  localStorage.setItem('canivete-pin-resposta',resposta.trim().toLowerCase());
+  if(!salvarGrupoLocalStorageCanivete([['canivete-pin',novo],['canivete-pin-pergunta',pergunta],['canivete-pin-resposta',resposta.trim().toLowerCase()]]))return;
   if(typeof window.registrarAtividadeConfiguracoes==='function')window.registrarAtividadeConfiguracoes('Proteção por PIN configurada');
   mostrarToastCanivete('🔒 PIN configurado! Vai ser pedido na próxima vez que abrir o Canivete.');
 }
@@ -2431,7 +2434,7 @@ function recuperarPin(){
   }
   const novoPin=prompt('Resposta certa! Digite um novo PIN de 4 dígitos:');
   if(!novoPin||!/^\d{4}$/.test(novoPin)){document.getElementById('pinErro').textContent='PIN precisa ter exatamente 4 números.';return}
-  localStorage.setItem('canivete-pin',novoPin);
+  if(!salvarItemLocalStorageCanivete('canivete-pin',novoPin))return;
   document.getElementById('pinOverlay').style.display='none';
   mostrarToastCanivete('🔒 PIN alterado com sucesso!');
 }
@@ -2636,8 +2639,8 @@ setInterval(verificarAlarmesRemedios,60000);
 
 // ===== INICIAR NOVO MES (salva historico + reseta pago + avanca parcelas) =====
 // ===== SENHAS (guardadas so localmente, sem sincronizar com a nuvem) =====
-function _lerSenhas(){try{return JSON.parse(localStorage.getItem('canivete-senhas'))||[]}catch(e){return[]}}
-function _salvarSenhas(l){try{localStorage.setItem('canivete-senhas',JSON.stringify(l))}catch(e){}}
+function _lerSenhas(){return lerJsonCanivete('canivete-senhas','array',[])}
+function _salvarSenhas(l){return salvarItemLocalStorageCanivete('canivete-senhas',JSON.stringify(l))}
 function addSenha(){
   const l=_lerSenhas();
   l.push({site:'Novo site',usuario:'',senha:'',obs:'',visivel:false});
@@ -2646,9 +2649,10 @@ function addSenha(){
 function renderSenhas(){
   const el=document.getElementById('senhasList');if(!el)return;
   const l=_lerSenhas();
-  if(!l.length){el.innerHTML='<div class="empty">🔐 Nenhuma senha guardada ainda.</div>';return}
-  el.innerHTML=l.map((s,i)=>`<div class="goal"><div class="goalgrid"><div class="field"><label>Site/App</label><input value="${safe(s.site)}" oninput="_editarSenha(${i},'site',this.value)"></div><div class="field"><label>Usuário/E-mail</label><input value="${safe(s.usuario)}" oninput="_editarSenha(${i},'usuario',this.value)"></div><div class="field"><label>Senha</label><div class="row" style="gap:6px"><input type="${s.visivel?'text':'password'}" value="${safe(s.senha)}" oninput="_editarSenha(${i},'senha',this.value)" style="flex:1"><button class="btn light" type="button" onclick="_toggleVerSenha(${i})" style="min-height:44px;padding:0 10px">${s.visivel?'🙈':'👁️'}</button><button class="btn light" type="button" onclick="copiarTextoSimples('${safe(s.senha).replace(/'/g,"\\'")}')" style="min-height:44px;padding:0 10px">📋</button></div></div><div class="field"><label>Observação</label><input value="${safe(s.obs)}" oninput="_editarSenha(${i},'obs',this.value)"></div></div><div class="row between" style="margin-top:10px"><small class="small">🔒 Guardada só neste aparelho</small><button class="btn danger" type="button" onclick="_removerSenha(${i})">🗑️ Excluir</button></div></div>`).join('');
+  if(!l.length){el.innerHTML='<div class="notice alerta">⚠️ Esta lista não protege contra quem acessa o navegador ou os arquivos. Não guarde senhas de banco aqui.</div><div class="empty">🔐 Nenhuma senha guardada ainda.</div>';return}
+  el.innerHTML='<div class="notice alerta" style="margin-bottom:12px">⚠️ As senhas ficam em texto legível no armazenamento deste aparelho. Esta lista não protege contra quem acessa o navegador ou os arquivos. Não guarde senhas de banco aqui.</div>'+l.map((s,i)=>`<div class="goal"><div class="goalgrid"><div class="field"><label>Site/App</label><input value="${safe(s.site)}" oninput="_editarSenha(${i},'site',this.value)"></div><div class="field"><label>Usuário/E-mail</label><input value="${safe(s.usuario)}" oninput="_editarSenha(${i},'usuario',this.value)"></div><div class="field"><label>Senha</label><div class="row" style="gap:6px"><input type="${s.visivel?'text':'password'}" value="${safe(s.senha)}" oninput="_editarSenha(${i},'senha',this.value)" style="flex:1"><button class="btn light" type="button" onclick="_toggleVerSenha(${i})" style="min-height:44px;padding:0 10px">${s.visivel?'🙈':'👁️'}</button><button class="btn light" type="button" onclick="_copiarSenha(${i})" style="min-height:44px;padding:0 10px">📋</button></div></div><div class="field"><label>Observação</label><input value="${safe(s.obs)}" oninput="_editarSenha(${i},'obs',this.value)"></div></div><div class="row between" style="margin-top:10px"><small class="small">🔒 Guardada só neste aparelho</small><button class="btn danger" type="button" onclick="_removerSenha(${i})">🗑️ Excluir</button></div></div>`).join('');
 }
+function _copiarSenha(i){const l=_lerSenhas();if(l[i]&&l[i].senha)copiarTextoSimples(l[i].senha)}
 function _editarSenha(i,campo,valor){const l=_lerSenhas();l[i][campo]=valor;_salvarSenhas(l)}
 function _toggleVerSenha(i){const l=_lerSenhas();l[i].visivel=!l[i].visivel;_salvarSenhas(l);renderSenhas()}
 function _removerSenha(i){confirmarCanivete('Excluir esta senha?',()=>{const l=_lerSenhas();l.splice(i,1);_salvarSenhas(l);renderSenhas()})}
@@ -2666,8 +2670,8 @@ function copiarSenhaGerada(){
 }
 
 // ===== CONTATOS IMPORTANTES =====
-function _lerContatos(){try{return JSON.parse(localStorage.getItem('canivete-contatos'))||[]}catch(e){return[]}}
-function _salvarContatos(l){try{localStorage.setItem('canivete-contatos',JSON.stringify(l))}catch(e){}}
+function _lerContatos(){return lerJsonCanivete('canivete-contatos','array',[])}
+function _salvarContatos(l){return salvarItemLocalStorageCanivete('canivete-contatos',JSON.stringify(l))}
 function addContato(){
   const l=_lerContatos();
   l.push({nome:'Novo contato',categoria:'',telefone:'',obs:''});
@@ -2715,9 +2719,7 @@ function mostrarInfoVitamina(nome){
 const listaMedicamentosSugeridos=['Paracetamol','Dorsilax','Dipirona','Ibuprofeno'];
 const listaChasSugeridos=['Camomila','Erva-doce','Hortelã','Chá verde','Hibisco','Gengibre','Melissa','Canela'];
 
-function _lerRemedios(){
-  try{return JSON.parse(localStorage.getItem('canivete-remedios'))||[]}catch(e){return[]}
-}
+function _lerRemedios(){return lerJsonCanivete('canivete-remedios','array',[])}
 function limparItensSaudeAntigos(){
   try{
     const nomesRemover=new Set(['ashwagandha','moringa','maca negra','combo ashwagandha + moringa + maca negra']);
@@ -2726,9 +2728,7 @@ function limparItensSaudeAntigos(){
     if(limpa.length!==lista.length)_salvarRemedios(limpa);
   }catch(e){}
 }
-function _salvarRemedios(l){
-  try{localStorage.setItem('canivete-remedios',JSON.stringify(l))}catch(e){}
-}
+function _salvarRemedios(l){return salvarItemLocalStorageCanivete('canivete-remedios',JSON.stringify(l))}
 function renderSugestoesChas(){
   const el=document.getElementById('sugestoesChas');
   if(!el)return;
@@ -2754,12 +2754,8 @@ function renderSugestoesRemedios(){
   }).join('');
   renderSugestoesChas();
 }
-function _lerFamiliares(){
-  try{return JSON.parse(localStorage.getItem('canivete-familiares'))||[]}catch(e){return[]}
-}
-function _salvarFamiliares(l){
-  try{localStorage.setItem('canivete-familiares',JSON.stringify(l))}catch(e){}
-}
+function _lerFamiliares(){return lerJsonCanivete('canivete-familiares','array',[])}
+function _salvarFamiliares(l){return salvarItemLocalStorageCanivete('canivete-familiares',JSON.stringify(l))}
 function addFamiliar(){
   const input=document.getElementById('novoFamiliarNome');
   const nome=(input.value||'').trim();
@@ -2835,10 +2831,8 @@ function renderTimeCoracao(){
   </div>`;
 }
 // ============ HÁBITOS V8.69 ============
-function _lerHabitos(){
-  try{const a=JSON.parse(localStorage.getItem('canivete-habitos'))||[];return Array.isArray(a)?a:[]}catch(e){return[]}
-}
-function _salvarHabitos(l){try{localStorage.setItem('canivete-habitos',JSON.stringify(l))}catch(e){}}
+function _lerHabitos(){return lerJsonCanivete('canivete-habitos','array',[])}
+function _salvarHabitos(l){return salvarItemLocalStorageCanivete('canivete-habitos',JSON.stringify(l))}
 function _isoHabitos(dt){return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0')}
 function _hojeHabitos(){return _isoHabitos(new Date())}
 function _dataHabitos(){const el=document.getElementById('habitosDataRegistro');return el&&el.value||_hojeHabitos()}
@@ -2856,7 +2850,7 @@ function obterCapacidadeAguaHabitos(){
 function metaAguaSugeridaPerfil(){
  let peso=0;
  try{
-  const hist=JSON.parse(localStorage.getItem('canivete-historico-peso')||'[]');
+  const hist=lerJsonCanivete('canivete-historico-peso','array',[]);
   if(Array.isArray(hist)){
    const validos=hist.filter(x=>x&&Number(x.peso)>=20&&Number(x.peso)<=300)
     .sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));
@@ -3037,10 +3031,8 @@ function verificarLembretesHabitos(){
 }
 if(!window.__habitosReminderTimer){window.__habitosReminderTimer=setInterval(verificarLembretesHabitos,30000)}
 // ============ MANUTENÇÃO DO VEÍCULO ============
-function _lerManutencoes(){
-  try{return JSON.parse(localStorage.getItem('canivete-manutencoes'))||[]}catch(e){return[]}
-}
-function _salvarManutencoes(l){try{localStorage.setItem('canivete-manutencoes',JSON.stringify(l))}catch(e){}}
+function _lerManutencoes(){return lerJsonCanivete('canivete-manutencoes','array',[])}
+function _salvarManutencoes(l){return salvarItemLocalStorageCanivete('canivete-manutencoes',JSON.stringify(l))}
 function addManutencao(){
   const tipo=document.getElementById('novaManutTipo').value;
   const data=document.getElementById('novaManutData').value;
@@ -3096,10 +3088,8 @@ function renderVeiculo(){
 }
 
 // ============ CURSOS & ESTUDOS ============
-function _lerCursos(){
-  try{return JSON.parse(localStorage.getItem('canivete-cursos'))||[]}catch(e){return[]}
-}
-function _salvarCursos(l){try{localStorage.setItem('canivete-cursos',JSON.stringify(l))}catch(e){}}
+function _lerCursos(){return lerJsonCanivete('canivete-cursos','array',[])}
+function _salvarCursos(l){return salvarItemLocalStorageCanivete('canivete-cursos',JSON.stringify(l))}
 function addCurso(){
   const nome=(document.getElementById('novoCursoNome').value||'').trim();
   const progresso=Math.max(0,Math.min(100,n(document.getElementById('novoCursoProgresso').value)));
@@ -3142,12 +3132,8 @@ function atualizarAvisoPerfilConectado(){
   const preenchido=!!(d.generoUsuario||d.nomeUsuarioPerfil||d.idadeUsuarioPerfil);
   aviso.style.display=preenchido?'none':'block';
 }
-function _lerHistoricoPeso(){
-  try{return JSON.parse(localStorage.getItem('canivete-historico-peso'))||[]}catch(e){return[]}
-}
-function _salvarHistoricoPeso(l){
-  try{localStorage.setItem('canivete-historico-peso',JSON.stringify(l))}catch(e){}
-}
+function _lerHistoricoPeso(){return lerJsonCanivete('canivete-historico-peso','array',[])}
+function _salvarHistoricoPeso(l){return salvarItemLocalStorageCanivete('canivete-historico-peso',JSON.stringify(l))}
 function classificarIMC(imc){
   if(imc<18.5)return{texto:'Abaixo do peso',cor:'#2563eb'};
   if(imc<25)return{texto:'Peso considerado normal',cor:'#16a34a'};
@@ -3569,12 +3555,8 @@ function toggleHistoricoRemedios(){
 }
 function buscarRemedio(){renderListaRemedios()}
 
-function _lerConsultas(){
-  try{return JSON.parse(localStorage.getItem('canivete-consultas'))||[]}catch(e){return[]}
-}
-function _salvarConsultas(l){
-  try{localStorage.setItem('canivete-consultas',JSON.stringify(l))}catch(e){}
-}
+function _lerConsultas(){return lerJsonCanivete('canivete-consultas','array',[])}
+function _salvarConsultas(l){return salvarItemLocalStorageCanivete('canivete-consultas',JSON.stringify(l))}
 function addConsultaMedica(){
   const membro=document.getElementById('novaConsultaMembro').value||'Titular';
   const medico=(document.getElementById('novaConsultaMedico').value||'').trim();
@@ -3623,18 +3605,10 @@ function renderListaConsultas(){
   }).join('');
 }
 
-function _lerDiasAcademia(){
-  try{return JSON.parse(localStorage.getItem('canivete-academia-dias'))||[]}catch(e){return[]}
-}
-function _salvarDiasAcademia(l){
-  try{localStorage.setItem('canivete-academia-dias',JSON.stringify(l))}catch(e){}
-}
-function _lerTreinosAcademia(){
-  try{return JSON.parse(localStorage.getItem('canivete-treinos-academia'))||[]}catch(e){return[]}
-}
-function _salvarTreinosAcademia(l){
-  try{localStorage.setItem('canivete-treinos-academia',JSON.stringify(l))}catch(e){}
-}
+function _lerDiasAcademia(){return lerJsonCanivete('canivete-academia-dias','array',[])}
+function _salvarDiasAcademia(l){return salvarItemLocalStorageCanivete('canivete-academia-dias',JSON.stringify(l))}
+function _lerTreinosAcademia(){return lerJsonCanivete('canivete-treinos-academia','array',[])}
+function _salvarTreinosAcademia(l){return salvarItemLocalStorageCanivete('canivete-treinos-academia',JSON.stringify(l))}
 function addTreinoAcademia(){
   const nome=(document.getElementById('novoTreinoNome').value||'').trim();
   const exercicios=(document.getElementById('novoTreinoExercicios').value||'').trim();
@@ -3873,12 +3847,8 @@ function renderAcademia(){
 
 const listaCondicoesSugeridas=['Infecção Urinária','Psoríase','Psoríase Articular','Hérnia','Diabetes'];
 
-function _lerCondicoes(){
-  try{return JSON.parse(localStorage.getItem('canivete-condicoes'))||[]}catch(e){return[]}
-}
-function _salvarCondicoes(l){
-  try{localStorage.setItem('canivete-condicoes',JSON.stringify(l))}catch(e){}
-}
+function _lerCondicoes(){return lerJsonCanivete('canivete-condicoes','array',[])}
+function _salvarCondicoes(l){return salvarItemLocalStorageCanivete('canivete-condicoes',JSON.stringify(l))}
 function renderSugestoesCondicoes(){
   const el=document.getElementById('sugestoesCondicoes');
   if(!el)return;
@@ -3922,11 +3892,7 @@ function renderListaCondicoes(){
 }
 
 function _lerLinks(){
-  let l;
-  try{
-    const salvo=localStorage.getItem('canivete-links');
-    l=salvo?JSON.parse(salvo):null;
-  }catch(e){l=null}
+  let l=lerJsonCanivete('canivete-links','array',null);
   if(!l){
     // primeira vez que a pessoa abre essa lista: ja vem com o link do MEI configurado
     l=[{nome:'📋 Emissor de Nota Fiscal MEI (NFS-e Nacional)',url:'https://www.nfse.gov.br/EmissorNacional/Login',obs:'',categoria:'Governo & Documentos',tipo:''}];
@@ -3946,10 +3912,10 @@ function _lerLinks(){
     if(x.categoria===undefined){x.categoria='Outros';mudou=true}
     if(x.tipo===undefined){x.tipo='';mudou=true}
   });
-  if(mudou)try{localStorage.setItem('canivete-links',JSON.stringify(l))}catch(e){}
+  if(mudou)salvarItemLocalStorageCanivete('canivete-links',JSON.stringify(l));
   return l;
 }
-function _salvarLinks(l){try{localStorage.setItem('canivete-links',JSON.stringify(l))}catch(e){}}
+function _salvarLinks(l){return salvarItemLocalStorageCanivete('canivete-links',JSON.stringify(l))}
 const categoriasLinksSugeridas=['Governo & Documentos','Filmes & Séries','Trabalho','Financeiro','Saúde','Educação','Outros'];
 function addLinkImportante(){
   const l=_lerLinks();
@@ -3986,8 +3952,8 @@ function _editarLink(i,campo,valor){const l=_lerLinks();l[i][campo]=valor;_salva
 function _removerLink(i){confirmarCanivete('Excluir este link?',()=>{const l=_lerLinks();l.splice(i,1);_salvarLinks(l);renderLinks()})}
 
 // ===== DATAS IMPORTANTES =====
-function _lerDatas(){try{return JSON.parse(localStorage.getItem('canivete-datas'))||[]}catch(e){return[]}}
-function _salvarDatas(l){try{localStorage.setItem('canivete-datas',JSON.stringify(l))}catch(e){}}
+function _lerDatas(){return lerJsonCanivete('canivete-datas','array',[])}
+function _salvarDatas(l){return salvarItemLocalStorageCanivete('canivete-datas',JSON.stringify(l))}
 function addDataImportante(){
   const l=_lerDatas();
   l.push({nome:'Nova data',tipo:'aniversario',data:''});
@@ -4538,7 +4504,8 @@ function confirmarCanivete(msg, aoConfirmar){
   overlay.style.cssText='display:flex;z-index:5000;position:fixed;inset:0;background:rgba(15,23,42,.45);align-items:flex-start;justify-content:center';
   overlay.innerHTML=`<div class="card" style="max-width:340px;margin:15vh 16px 0;padding:22px;text-align:center">
     <div style="font-size:30px;margin-bottom:8px">⚠️</div>
-    <p style="margin:0 0 18px;font-size:14px;line-height:1.5;color:var(--ink)">${msg}</p>
+    <p style="margin:0 0 10px;font-size:14px;line-height:1.5;color:var(--ink)">${safe(msg)}<br><strong>Esta ação não pode ser desfeita.</strong></p>
+    <button class="btn light" type="button" id="confBackupCanivete" style="margin-bottom:12px">⬇️ Exportar backup antes</button>
     <div class="row" style="gap:8px;justify-content:center">
       <button class="btn light" type="button" id="confCanceCanivete">Cancelar</button>
       <button class="btn danger" type="button" id="confOkCanivete">Confirmar</button>
@@ -4547,12 +4514,13 @@ function confirmarCanivete(msg, aoConfirmar){
   document.body.appendChild(overlay);
   function fechar(resultado){ overlay.remove(); if(resultado) aoConfirmar(); }
   overlay.addEventListener('click', e=>{ if(e.target===overlay) fechar(false); });
+  overlay.querySelector('#confBackupCanivete').addEventListener('click',()=>{if(typeof exportarBackupCompleto==='function')exportarBackupCompleto();else exportData()});
   overlay.querySelector('#confCanceCanivete').addEventListener('click', ()=>fechar(false));
   overlay.querySelector('#confOkCanivete').addEventListener('click', ()=>fechar(true));
   overlay.querySelector('#confOkCanivete').focus();
 }
 
-function bindNumber(id){document.getElementById(id).addEventListener('input',e=>{d[id]=n(e.target.value);save();refresh()})}['salary','commission','otherIncome','saved','bank','investments'].forEach(bindNumber);document.getElementById('frequency').addEventListener('change',e=>{d.frequency=e.target.value;document.getElementById('payDay2Wrap').style.display=d.frequency==='biweekly'?'block':'none';save();refresh()});document.getElementById('payDay1').addEventListener('input',e=>{d.payDay1=e.target.value;save();renderLembretes()});document.getElementById('payDay2').addEventListener('input',e=>{d.payDay2=e.target.value;save();renderLembretes()});document.getElementById('diaFechamentoFatura').addEventListener('input',e=>{d.diaFechamentoFatura=e.target.value;save()});document.getElementById('hasCommission').addEventListener('change',e=>{d.hasCommission=e.target.checked;if(!d.hasCommission)d.commission=0;save();render()});function resetData(){confirmarCanivete('Apagar todos os dados deste Canivete? Essa ação não pode ser desfeita.',()=>{Object.keys(localStorage).filter(k=>k.startsWith('canivete-assistente-')).forEach(k=>localStorage.removeItem(k));location.reload()})}function exportData(){let blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='canivete-financeiro.json';a.click();URL.revokeObjectURL(u)}
+function bindNumber(id){document.getElementById(id).addEventListener('input',e=>{d[id]=n(e.target.value);save();refresh()})}['salary','commission','otherIncome','saved','bank','investments'].forEach(bindNumber);document.getElementById('frequency').addEventListener('change',e=>{d.frequency=e.target.value;document.getElementById('payDay2Wrap').style.display=d.frequency==='biweekly'?'block':'none';save();refresh()});document.getElementById('payDay1').addEventListener('input',e=>{d.payDay1=e.target.value;save();renderLembretes()});document.getElementById('payDay2').addEventListener('input',e=>{d.payDay2=e.target.value;save();renderLembretes()});document.getElementById('diaFechamentoFatura').addEventListener('input',e=>{d.diaFechamentoFatura=e.target.value;save()});document.getElementById('hasCommission').addEventListener('change',e=>{d.hasCommission=e.target.checked;if(!d.hasCommission)d.commission=0;save();render()});function resetData(){const chaves=Object.keys(localStorage).filter(k=>k.startsWith('canivete-')||k===KEY);const lista=chaves.length?chaves.join(', '):'nenhuma chave local encontrada';confirmarCanivete('Serão apagadas '+chaves.length+' chaves locais do Canivete: '+lista+'. Os dados e configurações guardados nessas chaves serão removidos deste navegador.',()=>{const falhas=[];chaves.forEach(k=>{try{localStorage.removeItem(k)}catch(e){falhas.push(k)}});if(falhas.length){mostrarToastCanivete('⚠️ Não foi possível apagar todas as chaves: '+falhas.join(', '));return}location.reload()})}function exportData(){let blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='canivete-financeiro.json';a.click();URL.revokeObjectURL(u)}
 registrarCategoriasCustom();
 // ===== #9 MODO ESCURO =====
 (function(){
@@ -4561,7 +4529,7 @@ registrarCategoriasCustom();
   function aplicarTemaCanivete(tema){
     if(tema==='dark'){document.documentElement.setAttribute('data-theme','dark');btn.textContent='☀️ Modo Claro'}
     else{document.documentElement.removeAttribute('data-theme');btn.textContent='🌙 Modo Escuro'}
-    try{localStorage.setItem('canivete-tema',tema)}catch(e){}
+    salvarItemLocalStorageCanivete('canivete-tema',tema);
   }
   let temaSalvo='light';
   try{temaSalvo=localStorage.getItem('canivete-tema')==='dark'?'dark':'light'}catch(e){}
@@ -7862,7 +7830,7 @@ body.canivete-dense-mode .form{gap:8px}
     panelMap.visual.appendChild(moduleCard);
 
     // Security: keep the existing PIN routine and never display the PIN itself.
-    var securityCard=document.createElement('div');securityCard.className='card cfg-wide';securityCard.innerHTML='<h2>🔐 Proteção do Canivete</h2><p class="small">O PIN é configurado neste dispositivo. Não inclua PIN nem resposta de recuperação em arquivos compartilhados.</p><div class="cfg-control-row"><div><strong>Proteção por PIN</strong><small id="cfgPinDescription">Verificando estado da proteção…</small></div><button type="button" class="btn primary" id="cfgPinButton">Configurar / alterar proteção</button></div><div class="notice" style="margin-top:12px">O PIN existente do Canivete continua sendo gerenciado pela função original do sistema.</div>';
+    var securityCard=document.createElement('div');securityCard.className='card cfg-wide';securityCard.innerHTML='<h2>🔐 Proteção do Canivete</h2><p class="small">O PIN é uma trava simples neste aparelho; não protege contra quem acessa o navegador ou os arquivos do dispositivo. Não o trate como senha de conta bancária.</p><div class="cfg-control-row"><div><strong>Proteção por PIN</strong><small id="cfgPinDescription">Verificando estado da proteção…</small></div><button type="button" class="btn primary" id="cfgPinButton">Configurar / alterar proteção</button></div><div class="notice" style="margin-top:12px">O PIN existente do Canivete continua sendo gerenciado pela função original do sistema.</div>';
     panelMap.security.appendChild(securityCard);
     var auditCard=document.createElement('div');auditCard.className='cfg-audit-card cfg-wide card';auditCard.innerHTML='<div class="row between"><div><h2 style="margin-bottom:4px">🧾 Atividades recentes</h2><p class="small">Histórico local das principais ações de manutenção deste navegador; não registra senhas nem valores.</p></div><button type="button" class="btn light" id="cfgClearAudit">Limpar histórico</button></div><div id="cfgAuditList" class="cfg-audit-list"></div>';
     panelMap.data.appendChild(auditCard);
