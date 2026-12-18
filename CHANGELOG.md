@@ -1,5 +1,13 @@
 # Changelog — Delta Prompts
 
+## Canivete Financeiro v8.70 — Cálculos conferidos
+- Corrige valores CSV no padrão brasileiro, preserva negativos e exibe prévia com total antes da importação.
+- Evita perda de foco nos campos numéricos das metas; salva a cada tecla e atualiza ao concluir a edição.
+- Protege diagnósticos, metas e projeções contra renda, meta ou prazo zerados, evitando percentuais e divisões inválidas.
+- Arredonda totais financeiros para centavos e soma despesas, benefícios e dívidas em unidades inteiras de centavos.
+- Confere vencimentos e parcelas: vencimentos são armazenados como dia do mês (1–31), sem construir datas com transbordamento; a virada do mês avança apenas o contador de parcelas, sem gerar datas automáticas.
+
+
 ## V2.05 — Teste de integração do Canivete alinhado
 - Atualiza as versões esperadas pelo CI do Canivete para os valores que já estão presentes nos dois arquivos atuais (8.69 e 8.22), eliminando falha falsa de validação.
 
