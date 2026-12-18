@@ -4176,8 +4176,8 @@ async function exportarPDF(){
     const colX={nome:margemE,cat:margemE+62,status:margemE+112,tipo:margemE+142,valor:margemD};
 
     function cabecalhoTabela(){
-      doc.setFillColor(30,41,59);doc.rect(margemE,y,margemD-margemE,8,'F');
-      doc.setTextColor(255,255,255);doc.setFontSize(8.5);doc.setFont(undefined,'bold');
+      doc.setFillColor(255,255,255);doc.rect(margemE,y,margemD-margemE,8,'F');doc.setDrawColor(0,0,0);doc.rect(margemE,y,margemD-margemE,8,'S');
+      doc.setTextColor(0,0,0);doc.setFontSize(8.5);doc.setFont(undefined,'bold');
       doc.text('DESPESA',colX.nome+2,y+5.5);
       doc.text('CATEGORIA',colX.cat+2,y+5.5);
       doc.text('STATUS',colX.status+2,y+5.5);
