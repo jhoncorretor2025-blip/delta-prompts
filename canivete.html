@@ -1612,7 +1612,7 @@ function exportarCSV(){
     if(n(e.value)<=0)return;
     const meta=cats[e.cat]||['','Outras despesas'];
     const tipoLabel={fixa:'Fixa',parcelada:'Parcelada',ocasional:'Ocasional',anual:'Anual'}[e.tipoDespesa]||'Fixa';
-    linhas.push([e.name,n(e.value).toFixed(2).replace('.',','),meta[1],tipoLabel,e.pago?'Sim':'Não',e.vencimento||'',e.obs||'']);
+    linhas.push([e.name,new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n(e.value)),meta[1],tipoLabel,e.pago?'Sim':'Não',e.vencimento||'',e.obs||'']);
   });
   const csv=linhas.map(l=>l.map(csvCelulaSegura).join(';')).join('\r\n');
   const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
