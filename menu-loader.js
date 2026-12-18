@@ -3,7 +3,7 @@
 // ==============================
 // DELTA SITE VERSION: V2.11
 window.DELTA_SITE_VERSION='V2.11';
-// ===== PREFERÊNCIAS DE ACESSIBILIDADE GLOBAIS V2.05 =====
+// ===== PREFERÊNCIAS DE ACESSIBILIDADE GLOBAIS =====
 (function(){
   var KEY='deltaA11yPreferences';
   function apply(){
