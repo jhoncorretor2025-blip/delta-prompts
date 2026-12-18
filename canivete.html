@@ -1004,7 +1004,7 @@ function verificarDadosVaziosEDetectarBackup(){
     const quando=new Date(registro.quando).toLocaleString('pt-BR');
     if(!confirm(`Seus dados atuais parecem vazios, mas encontramos uma cópia salva de ${quando} guardada neste navegador. Quer restaurar essa cópia?`))return;
     d=registro.dados;window.d=d;
-    localStorage.setItem(KEY,JSON.stringify(d));
+    if(!salvarItemLocalStorageCanivete(KEY,JSON.stringify(d)))return;
     registrarCategoriasCustom();render();
     mostrarToastCanivete('✅ Dados restaurados a partir da cópia de segurança!');
   }).catch(()=>{});
@@ -1130,7 +1130,7 @@ function renderLembreteBackup(){
   const ultimoBackup=Number(localStorage.getItem('canivete-ultimo-backup')||0);
   const diasSemBackup=ultimoBackup?Math.floor((Date.now()-ultimoBackup)/(24*60*60*1000)):null;
   const primeiroUso=Number(localStorage.getItem('canivete-primeiro-uso')||Date.now());
-  if(!localStorage.getItem('canivete-primeiro-uso'))localStorage.setItem('canivete-primeiro-uso',String(primeiroUso));
+  if(!localStorage.getItem('canivete-primeiro-uso'))salvarItemLocalStorageCanivete('canivete-primeiro-uso',String(primeiroUso));
   const diasDeUso=Math.floor((Date.now()-primeiroUso)/(24*60*60*1000));
   const precisaAvisar=ultimoBackup?diasSemBackup>=30:diasDeUso>=7;
   if(!precisaAvisar){els.forEach(el=>el.innerHTML='');return}
@@ -4246,7 +4246,7 @@ function mostrarAvisoConflitoSync(nuvemAtual){
       d=Object.assign({},d,nuvemAtual);
       window.d=d;
       ultimoLastSavedConhecido=nuvemAtual.lastSaved||d.lastSaved||Date.now();
-      localStorage.setItem(KEY,JSON.stringify(d));
+      if(!salvarItemLocalStorageCanivete(KEY,JSON.stringify(d)))return;
       overlay.remove();
       registrarCategoriasCustom();
       render();
@@ -4302,7 +4302,7 @@ function aoLogarCanivete(user){
   renderBannerLogin();
   deltaFirebaseModulo.obterCaniveteDaNuvem(user.uid).then(nuvem=>{
     if(nuvem&&(!d.lastSaved||(nuvem.lastSaved&&nuvem.lastSaved>d.lastSaved))){
-      d=Object.assign({},d,nuvem);window.d=d;localStorage.setItem(KEY,JSON.stringify(d));registrarCategoriasCustom();render();
+      d=Object.assign({},d,nuvem);window.d=d;if(!salvarItemLocalStorageCanivete(KEY,JSON.stringify(d))){updateSyncBadge('error');window.__caniveteCloudReady=true;return}registrarCategoriasCustom();render();
       mostrarToastCanivete('☁️ Dados sincronizados da nuvem!');
       ultimoLastSavedConhecido=d.lastSaved;
     }else{ultimoLastSavedConhecido=(nuvem&&nuvem.lastSaved)||d.lastSaved||Date.now();agendarSyncNuvem()}
