@@ -2043,8 +2043,22 @@ html,body{overflow-x:hidden;overflow-x:clip}
 @media(prefers-reduced-motion:reduce){.home-nav-chevron{transition:none}}
 
 
-/* V2.10 — campos de texto mobile sem zoom involuntario no iOS */
+/* V2.11 — campos de texto mobile sem zoom involuntario no iOS */
 @media(max-width:900px){
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select{font-size:16px!important}
   .home-quick-access a{min-height:44px}
+}
+
+
+/* V2.11 — foco de teclado com contraste consistente em fundos claros e escuros */
+:where(a,button,input,select,textarea,[role="button"],[tabindex]):focus-visible{
+  outline:3px solid #4338ca!important;
+  outline-offset:3px!important;
+  box-shadow:0 0 0 2px #fff!important;
+}
+@media(forced-colors:active){
+  :where(a,button,input,select,textarea,[role="button"],[tabindex]):focus-visible{
+    outline:2px solid CanvasText!important;
+    box-shadow:none!important;
+  }
 }
