@@ -34,6 +34,7 @@ const checks = [
   ['Escape para fechar sugestões', /e\.key==='Escape'&&sug\.classList\.contains\('active'\)/.test(html)],
   ['foco visível no CSS', /:focus-visible/.test(css)],
   ['movimento reduzido respeitado', /prefers-reduced-motion:\s*reduce/.test(css)],
+  ['atalhos de busca sem opacidade que reduz contraste', !html.includes('opacity:.85')],
   ['headline orientada à tarefa', html.includes('Encontre a IA certa <span>para o que você precisa fazer</span>')],
   ['CTA principal aponta para a busca', /class="home-cta-primary" href="#buscar"/.test(html)],
   ['CTA principal precede atalhos de apps', html.indexOf('class="home-cta-priority"') < html.indexOf('class="apps-bar"')],
