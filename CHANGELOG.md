@@ -1,5 +1,12 @@
 # Changelog — Delta Prompts
 
+## Canivete Financeiro v8.74 — Exportação e resumo confiáveis
+- Protege CSV contra fórmulas, trata aspas e quebras de linha, exporta valores em padrão brasileiro e importa os campos e valores sem perder milhar e centavos.
+- Unifica resumo TXT/PDF/compartilhável com `calc()`, inclui patrimônio, dívidas, metas, data e versão; nomes dos arquivos recebem data local.
+- Valida formato, versão, tipos e contagem de chaves do backup antes da prévia e confirmação; arquivo inválido não sobrescreve dados. Exibe a data do último backup exportado.
+- Em falha de clipboard, abre caixa com texto selecionável; não informa cópia falsa.
+- PDF em preto e branco, com cabeçalho de versão, paginação e nomes de despesas com quebra de linha; impressão oculta controles e menus.
+
 ## Canivete Financeiro v8.73 — Robustez de dados e segurança honesta
 - Centraliza leitura JSON do armazenamento com validação de tipo e preservação da chave original corrompida em cópia de backup quando possível.
 - Padroniza avisos claros de falha ao salvar, mantém os dados em memória e não exibe indicador de sucesso quando a gravação principal falha.
