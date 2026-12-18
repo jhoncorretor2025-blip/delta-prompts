@@ -1592,9 +1592,9 @@ function separarLinhaCSV(linha,delimitador){
   return registros;
 }
 function parseValorCSV(texto){
-  let s=String(texto??'').trim().replace(/^'/,'').replace(/[R$\s]/g,'').replace(/[^\d,.-]/g,'');
+  const bruto=String(texto??'').trim();let s=bruto.replace(/^'(?=[=+\-@\t\r])/, '').replace(/[R$\s]/g,'').replace(/[^\d,.-]/g,'');
   if(!s)return NaN;
-  const negativo=s.startsWith('-')||(/^\(.*\)$/.test(String(texto).trim()));s=s.replace(/[()]/g,'').replace(/-/g,'');
+  const limpo=bruto.replace(/^'(?=[=+\-@\t\r])/, '');const negativo=s.startsWith('-')||(/^\(.*\)$/.test(limpo));s=s.replace(/[()]/g,'').replace(/-/g,'');
   if(s.includes(',')&&s.includes('.')){if(s.lastIndexOf(',')>s.lastIndexOf('.'))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'')}
   else if(s.includes(','))s=s.replace(/,/g,'.');
   else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
@@ -1635,7 +1635,7 @@ function importarCSV(file){
     const col={nome:temCabecalho?idx(['nome','despesa'],0):0,valor:temCabecalho?idx(['valor'],1):1,categoria:idx(['categoria'],2),tipo:idx(['tipo'],3),paga:idx(['paga','status'],4),vencimento:idx(['vencimento'],5),obs:idx(['observação','observacao'],6)};
     const itens=[],invalidos=[];
     registros.slice(temCabecalho?1:0).forEach((partes,indice)=>{
-      const limpar=v=>String(v??'').replace(/^'/,'');
+      const limpar=v=>String(v??'').replace(/^'(?=[=+\-@\t\r])/, '');
       const nome=limpar(partes[col.nome]).trim(),valor=parseValorCSV(partes[col.valor]);
       if(!nome||!Number.isFinite(valor)||valor===0){invalidos.push(indice+1);return}
       const categoria=limpar(partes[col.categoria]).trim();
