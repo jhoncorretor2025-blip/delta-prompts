@@ -1,5 +1,13 @@
 # Changelog — Delta Prompts
 
+## Canivete Financeiro v8.71 — Ajustes mobile
+- Eleva textos de leitura abaixo de 12px, melhora o contraste secundário e ajusta valores para telas estreitas.
+- Associa rótulos aos campos dinâmicos de metas e dívidas, reforça nomes acessíveis e teclados numéricos/decimais nos formulários financeiros.
+- Amplia alvos de toque, respeita safe-area e reposiciona ações fixas para não cobrir o conteúdo ou os botões de salvar.
+- Contém tabelas, listas e gráficos largos em seus próprios blocos, sem ampliar a largura da página.
+- Adiciona meta description honesta, viewport-fit=cover e margens de rolagem para campos focados com teclado aberto.
+
+
 ## Canivete Financeiro v8.70 — Cálculos conferidos
 - Corrige valores CSV no padrão brasileiro, preserva negativos e exibe prévia com total antes da importação.
 - Evita perda de foco nos campos numéricos das metas; salva a cada tecla e atualiza ao concluir a edição.
