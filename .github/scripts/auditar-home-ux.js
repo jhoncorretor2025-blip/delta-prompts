@@ -25,7 +25,7 @@ const checks = [
   ['link para pular ao conteúdo', /class="skip-link" href="#conteudo-principal"/.test(html)],
   ['marco principal da página', /<main id="conteudo-principal">/.test(html)],
   ['link pular aponta para alvo existente', /href="#conteudo-principal"/.test(html) && /id="conteudo-principal"/.test(html)],
-  ['exatamente um título principal h1', (html.match(/<h1\\b/gi) || []).length === 1],
+  ['exatamente um título principal h1', (html.match(/<h1\b/gi) || []).length === 1],
   ['subseção da home usa nível h2', html.includes('<h2>Prompts simples para começar agora</h2>')],
   ['controles flutuantes têm nomes acessíveis', menuLoader.includes("aria-label','Escolher cor de destaque'") && menuLoader.includes("aria-label','Voltar ao topo'") && menuLoader.includes("aria-label',ativo?'Desativar Modo Privado':'Ativar Modo Privado'")],
   ['busca com nome acessível', /id="busca-global"[^>]*aria-label="Buscar no Delta Prompts"/.test(html)],
