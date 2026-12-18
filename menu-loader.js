@@ -1,8 +1,8 @@
 // ==============================
 // MENU LOADER + CONTROLES
 // ==============================
-// DELTA SITE VERSION: V2.10
-window.DELTA_SITE_VERSION='V2.10';
+// DELTA SITE VERSION: V2.11
+window.DELTA_SITE_VERSION='V2.11';
 // ===== PREFERÊNCIAS DE ACESSIBILIDADE GLOBAIS V2.05 =====
 (function(){
   var KEY='deltaA11yPreferences';
@@ -132,6 +132,7 @@ window.deltaRegistrarLog=function(texto){
     var ativo=estaAtivo();
     btn.textContent=ativo?'🕶️':'👓';
     btn.title=ativo?'Modo Privado ativo — clique para desativar':'Ativar Modo Privado (navegar sem registrar histórico)';
+    btn.setAttribute('aria-label',ativo?'Desativar Modo Privado':'Ativar Modo Privado');
     btn.style.background=ativo?'#1f2937':'#fff';
     btn.style.color=ativo?'#fff':'#1f2937';
   }
@@ -178,7 +179,7 @@ window.deltaRegistrarLog=function(texto){
     wrap.id='deltaCorWrap';
     wrap.style.cssText='position:fixed;right:30px;bottom:210px;z-index:1400';
     var btn=document.createElement('button');
-    btn.type='button';btn.id='deltaCorBtn';btn.title='Escolher cor de destaque';btn.textContent='🎨';
+    btn.type='button';btn.id='deltaCorBtn';btn.title='Escolher cor de destaque';btn.setAttribute('aria-label','Escolher cor de destaque');btn.textContent='🎨';
     btn.style.cssText='width:44px;height:44px;border-radius:50%;border:1px solid #e5e7eb;background:#fff;font-size:18px;cursor:pointer;box-shadow:0 8px 20px rgba(20,20,40,.14)';
     var painel=document.createElement('div');
     painel.style.cssText='display:none;position:absolute;bottom:52px;right:0;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:10px;box-shadow:0 12px 30px rgba(20,20,40,.18);gap:8px;flex-wrap:wrap;width:150px';
@@ -242,6 +243,7 @@ window.deltaRegistrarLog=function(texto){
     btn.type='button';
     btn.id='deltaVoltarTopoBtn';
     btn.title='Voltar ao topo';
+    btn.setAttribute('aria-label','Voltar ao topo');
     btn.textContent='⬆️';
     btn.style.cssText='position:fixed;right:30px;bottom:150px;z-index:1400;width:44px;height:44px;border-radius:50%;border:1px solid #e5e7eb;background:#fff;color:#172033;font-size:18px;cursor:pointer;box-shadow:0 8px 20px rgba(20,20,40,.14);display:none;align-items:center;justify-content:center';
     btn.onclick=function(){window.scrollTo({top:0,behavior:'smooth'})};
@@ -356,7 +358,7 @@ window.deltaRegistrarLog=function(texto){
     btn.type='button';
     btn.id='deltaModoLeituraBtn';
     btn.title='Modo Leitura: aumenta o texto dos prompts para ler melhor';
-    function atualizarTexto(){var lig=lerAtivo();btn.textContent=lig?'🔍 Leitura: Ligado':'🔍 Modo Leitura';btn.style.background=lig?'#0891b2':'#fff';btn.style.color=lig?'#fff':'#172033'}
+    function atualizarTexto(){var lig=lerAtivo();btn.textContent=lig?'🔍 Leitura: Ligado':'🔍 Modo Leitura';btn.setAttribute('aria-label',lig?'Desativar Modo Leitura':'Ativar Modo Leitura');btn.style.background=lig?'#0891b2':'#fff';btn.style.color=lig?'#fff':'#172033'}
     btn.style.cssText='position:fixed;left:14px;bottom:66px;z-index:1400;border:1px solid #e5e7eb;border-radius:999px;padding:9px 15px;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 8px 20px rgba(20,20,40,.14)';
     atualizarTexto();
     btn.onclick=function(){aplicar(!lerAtivo());atualizarTexto()};
@@ -408,6 +410,7 @@ window.deltaRegistrarLog=function(texto){
     var btn=document.createElement('button');
     btn.type='button';
     btn.title='Preencher por voz';
+    btn.setAttribute('aria-label','Preencher campo por voz');
     btn.textContent='🎤';
     btn.style.cssText='border:1px solid #e5e7eb;background:#fff;border-radius:9px;padding:0 12px;cursor:pointer;font-size:15px;flex:0 0 auto;margin-left:6px';
     var linha=document.createElement('div');
@@ -420,15 +423,16 @@ window.deltaRegistrarLog=function(texto){
       rec.lang='pt-BR';
       rec.interimResults=false;
       btn.textContent='🔴';
+      btn.setAttribute('aria-label','Gravando voz');
       btn.disabled=true;
       rec.onresult=function(ev){
         var texto=ev.results[0][0].transcript;
         input.value=input.value?input.value+' '+texto:texto;
         input.dispatchEvent(new Event('input',{bubbles:true}));
       };
-      rec.onerror=function(){btn.textContent='🎤';btn.disabled=false};
-      rec.onend=function(){btn.textContent='🎤';btn.disabled=false};
-      try{rec.start()}catch(e){btn.textContent='🎤';btn.disabled=false}
+      rec.onerror=function(){btn.textContent='🎤';btn.setAttribute('aria-label','Preencher campo por voz');btn.disabled=false};
+      rec.onend=function(){btn.textContent='🎤';btn.setAttribute('aria-label','Preencher campo por voz');btn.disabled=false};
+      try{rec.start()}catch(e){btn.textContent='🎤';btn.setAttribute('aria-label','Preencher campo por voz');btn.disabled=false}
     });
   }
   function escanear(){document.querySelectorAll('.campo-label input').forEach(criarBotaoMic)}
