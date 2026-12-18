@@ -1157,6 +1157,7 @@ function importarBackupCompleto(arquivo){
       if(conteudo.formato!==BACKUP_FORMATO)throw new Error('Formato de backup não reconhecido.');
       if(conteudo.versaoFormato!==BACKUP_VERSAO_FORMATO)throw new Error('Versão do formato incompatível.');
       if(typeof conteudo.versaoCanivete!=='string'||!/^\d+\.\d+$/.test(conteudo.versaoCanivete))throw new Error('Versão do Canivete ausente ou inválida.');
+      const vb=conteudo.versaoCanivete.split('.').map(Number),va=APP_VERSION.split('.').map(Number);if(vb[0]>va[0]||(vb[0]===va[0]&&vb[1]>va[1]))throw new Error('Este backup foi gerado por uma versão mais nova do Canivete. Atualize o aplicativo antes de restaurar.');
       const dados=conteudo.dados;
       if(!dados||typeof dados!=='object'||Array.isArray(dados))throw new Error('Dados do backup inválidos.');
       const chaves=Object.keys(dados);
