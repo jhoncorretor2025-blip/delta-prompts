@@ -1,5 +1,5 @@
-// DELTA SITE VERSION: V2.12
-const CACHE_NAME = 'delta-prompts-shell-v87';
+// DELTA SITE VERSION: V2.13
+const CACHE_NAME = 'delta-prompts-shell-v88';
 const SHELL_URLS = [
   '/delta-prompts/index.html',
   '/delta-prompts/style.css',
@@ -28,7 +28,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.pathname === '/delta-prompts/menu-loader.js') {
     event.respondWith(
-      fetch('/delta-prompts/menu-loader.js?v=V2.12', { cache: 'no-store' })
+      fetch('/delta-prompts/menu-loader.js?v=V2.13', { cache: 'no-store' })
         .catch(() => fetch(event.request))
     );
     return;
