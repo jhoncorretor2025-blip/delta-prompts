@@ -544,7 +544,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{
   #btnVoltarTopo{right:12px !important}
 }
 </style>
-<style id="CANIVETE_V874_PRINT"><style></style></style><style id="CANIVETE_V874_PRINT_RULES">@media print{html,body,#conteudoPrincipal,.section,.card{background:#fff!important;color:#000!important;box-shadow:none!important}#side,.top .actions,.finance-utility-menu,.creation-tools-details,button,.btn,.lembreteBackupWidget{display:none!important}#conteudoPrincipal{margin:0!important;padding:0!important;width:100%!important;max-width:none!important}.section{display:block!important;break-inside:auto!important}.card,table,tr{break-inside:avoid!important}*{color:#000!important;border-color:#999!important;text-shadow:none!important;box-shadow:none!important}a{color:#000!important;text-decoration:none!important}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head>
+<style id="CANIVETE_V874_PRINT_RULES">@media print{html,body,#conteudoPrincipal,.section,.card{background:#fff!important;color:#000!important;box-shadow:none!important}#side,.top .actions,.finance-utility-menu,.creation-tools-details,button,.btn,.lembreteBackupWidget{display:none!important}#conteudoPrincipal{margin:0!important;padding:0!important;width:100%!important;max-width:none!important}.section{display:block!important;break-inside:auto!important}.card,table,tr{break-inside:avoid!important}*{color:#000!important;border-color:#999!important;text-shadow:none!important;box-shadow:none!important}a{color:#000!important;text-decoration:none!important}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head>
 <body>
 <a href="#conteudoPrincipal" style="position:absolute;left:-9999px;top:0;z-index:9999;background:var(--blue);color:#fff;padding:12px 18px;border-radius:0 0 10px 0;font-weight:700;text-decoration:none" onfocus="this.style.left='0'" onblur="this.style.left='-9999px'">Pular para o conteúdo</a>
 <div class="overlay" id="overlay" onclick="closeMenu()"></div><button type="button" id="btnVoltarTopo" onclick="voltarAoTopo()" aria-label="Voltar ao topo" style="display:none;position:fixed;right:16px;bottom:90px;z-index:35;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--blue);font-size:18px;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(15,23,42,.15)">↑</button>
@@ -1033,7 +1033,9 @@ function save(){
 // (financeiro, saúde, senhas, rotinas, contatos, roteiros do Teleprompter, histórico da Clonagem de Voz…),
 // agora também leva o que fica guardado no IndexedDB: amostras de voz da Clonagem de Voz Master,
 // a "última voz usada" e, se a pessoa quiser, as gravações de vídeo do Teleprompter. ----------
-function dataLocalCanivete(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}\nfunction renderUltimoBackupExportado(){const el=document.getElementById('backupUltimoExportado');if(!el)return;let ts=0;try{ts=Number(localStorage.getItem('canivete-ultimo-backup')||0)}catch(e){}el.textContent=ts?'Último backup: '+new Date(ts).toLocaleDateString('pt-BR'):'Nenhum backup exportado ainda.'}\nconst BACKUP_FORMATO='canivete-backup';
+function dataLocalCanivete(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function renderUltimoBackupExportado(){const el=document.getElementById('backupUltimoExportado');if(!el)return;let ts=0;try{ts=Number(localStorage.getItem('canivete-ultimo-backup')||0)}catch(e){}el.textContent=ts?'Último backup: '+new Date(ts).toLocaleDateString('pt-BR'):'Nenhum backup exportado ainda.'}
+const BACKUP_FORMATO='canivete-backup';
 const BACKUP_VERSAO_FORMATO=2;
 const BACKUP_CHAVES_FORA=['canivete.voice.master.hf-token.v1']; // credencial de terceiros: não vai no arquivo
 const BACKUP_BANCOS={
@@ -1109,11 +1111,12 @@ async function exportarBackupCompleto(){
   const blob=new Blob([conteudo],{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  const hoje=new Date().toISOString().slice(0,10);
+  const hoje=dataLocalCanivete();
   a.download=`canivete-backup-${hoje}.json`;
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
-  try{localStorage.setItem('canivete-ultimo-backup',String(Date.now()))}catch(e){}
+  if(!salvarItemLocalStorageCanivete('canivete-ultimo-backup',String(Date.now())))return;
+  renderUltimoBackupExportado();
   const mb=(blob.size/1048576).toLocaleString('pt-BR',{maximumFractionDigits:1});
   mostrarToastCanivete(`✅ Backup baixado (${mb} MB): ${resumo.roteirosDoTeleprompter} roteiro(s), ${resumo.amostrasDeVoz} amostra(s) de voz${incluirVideos?', '+resumo.gravacoesDoTeleprompter+' gravação(ões)':''}. Guarde em local seguro!`);
   renderLembreteBackup();renderResumoBackup();
@@ -1187,6 +1190,7 @@ function importarBackupCompleto(arquivo){
 
 // V8.35: mostra o que entra no backup antes de baixar
 async function renderResumoBackup(){
+  renderUltimoBackupExportado();
   const el=document.getElementById('backupResumoModulos');if(!el)return;
   let amostras=0,videos=0;
   try{amostras=(await backupLerBanco(BACKUP_BANCOS.amostrasVoz)).length}catch(e){}
@@ -1944,7 +1948,8 @@ function renderCalendarioUnificado(){
 // nenhum dado sensível (nunca inclui senhas, contatos pessoais ou dados de saúde), pra
 // compartilhar com cônjuge/contador por WhatsApp ou e-mail. ----------
 function gerarResumoCompartilhavel(){
-  const {i,e,net,a}=calc();
+  const c=calc(),i=c.i,e=c.e,net=c.net,a=c.a;
+  const totalDividas=sumMoney(d.dividas||[],x=>x.saldo),totalMetas=sumMoney(d.goals||[],x=>x.target);
   const despesasPorCategoria={};
   d.expenses.forEach(x=>{
     const catNome=(cats[x.cat]||['🧾','Outras despesas'])[1];
@@ -1970,7 +1975,7 @@ h1{font-size:22px}h2{font-size:16px;margin-top:28px}table{width:100%;border-coll
 <div class="card"><div class="label">💵 Renda mensal</div><div class="valor">${money(i)}</div></div>
 <div class="card"><div class="label">💸 Despesas</div><div class="valor">${money(e)}</div></div>
 <div class="card"><div class="label">💰 Sobra</div><div class="valor" style="color:${net>=0?'#166534':'#991b1b'}">${money(net)}</div></div>
-<div class="card"><div class="label">🏦 Patrimônio</div><div class="valor">${money(a)}</div></div><div class="card"><div class="label">💳 Dívidas (saldo)</div><div class="valor">${money(totalDividas)}</div></div><div class="card"><div class="label">🎯 Metas (alvo)</div><div class="valor">${money(totalMetas)}</div></div>
+<div class="card"><div class="label">🏦 Patrimônio</div><div class="valor">${money(a)}</div></div><div class="card"><div class="label">💳 Dívidas (saldo)</div><div class="valor">${money(totalDividas)}</div></div><div class="card"><div class="label">🎯 Metas (alvo)</div><div class="valor">${money(totalMetas)}</div></div><div class="card"><div class="label">💳 Dívidas (saldo)</div><div class="valor">${money(totalDividas)}</div></div><div class="card"><div class="label">🎯 Metas (alvo)</div><div class="valor">${money(totalMetas)}</div></div>
 </div>
 <h2>📊 Despesas por categoria</h2>
 <table>${linhasCategorias||'<tr><td style="padding:8px;color:#999">Nenhuma despesa cadastrada</td></tr>'}</table>
