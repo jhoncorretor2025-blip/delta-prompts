@@ -1,5 +1,12 @@
 # Changelog — Delta Prompts
 
+## Canivete Financeiro v8.73 — Robustez de dados e segurança honesta
+- Centraliza leitura JSON do armazenamento com validação de tipo e preservação da chave original corrompida em cópia de backup quando possível.
+- Padroniza avisos claros de falha ao salvar, mantém os dados em memória e não exibe indicador de sucesso quando a gravação principal falha.
+- Corrige gravações auxiliares de PIN, senhas, contatos, listas e configurações para informar falhas; PIN é gravado em conjunto com tentativa de reversão.
+- Reforça escape de conteúdo dinâmico e remove senha literal de manipulador inline de cópia.
+- Explica que PIN e senhas são proteções locais simples; confirmações destrutivas informam o escopo, irreversibilidade e oferecem backup antes.
+
 ## Canivete Financeiro v8.72 — Refinamento visual e estados
 - Corrige superfícies e textos do modo escuro em cartões, campos, seletores, modais, tabelas, gráficos e textos secundários; o tema claro permanece padrão até escolha explícita no botão.
 - Identifica despesas pagas, vencidas, em dia e valores negativos também por texto/sinal; explicita dívidas quitadas e itens comprados, mantendo totais principais em moeda brasileira com duas casas.
