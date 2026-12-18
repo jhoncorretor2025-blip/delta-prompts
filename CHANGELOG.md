@@ -1,5 +1,12 @@
 # Changelog — Delta Prompts
 
+## Canivete Financeiro v8.72 — Refinamento visual e estados
+- Corrige superfícies e textos do modo escuro em cartões, campos, seletores, modais, tabelas, gráficos e textos secundários; o tema claro permanece padrão até escolha explícita no botão.
+- Identifica despesas pagas, vencidas, em dia e valores negativos também por texto/sinal; explicita dívidas quitadas e itens comprados, mantendo totais principais em moeda brasileira com duas casas.
+- Explica listas vazias de despesas, metas, dívidas e histórico com atalhos para adicionar; gráficos sem dados exibem orientação em vez de barras vazias.
+- Reforça foco visível, evita duplo acionamento em ações de gravação e respeita redução de movimento.
+- Melhora quebra de nomes e valores importantes e alinha selos de contagem e versão do Canivete.
+
 ## Canivete Financeiro v8.71 — Ajustes mobile
 - Eleva textos de leitura abaixo de 12px, melhora o contraste secundário e ajusta valores para telas estreitas.
 - Associa rótulos aos campos dinâmicos de metas e dívidas, reforça nomes acessíveis e teclados numéricos/decimais nos formulários financeiros.
