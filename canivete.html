@@ -1616,7 +1616,7 @@ function exportarCSV(){
   const csv=linhas.map(l=>l.map(csvCelulaSegura).join(';')).join('\r\n');
   const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download='despesas-canivete-'+new Date().toLocaleDateString('en-CA')+'.csv';a.click();
+  a.href=url;a.download='despesas-canivete-'+dataLocalCanivete()+'.csv';a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1500);
   mostrarToastCanivete('📤 CSV exportado com proteção contra fórmulas.');
 }
@@ -1949,7 +1949,7 @@ function renderCalendarioUnificado(){
 // compartilhar com cônjuge/contador por WhatsApp ou e-mail. ----------
 function gerarResumoCompartilhavel(){
   const c=calc(),i=c.i,e=c.e,net=c.net,a=c.a;
-  const totalDividas=sumMoney(d.dividas||[],x=>x.saldo),totalMetas=sumMoney(d.goals||[],x=>x.target);
+  const totalDividas=sumMoney(d.dividas||[],x=>x.saldo),totalMetas=sumMoney(d.goals||[],x=>x.target),metasGuardadas=sumMoney(d.goals||[],x=>x.saved);
   const despesasPorCategoria={};
   d.expenses.forEach(x=>{
     const catNome=(cats[x.cat]||['🧾','Outras despesas'])[1];
@@ -1975,7 +1975,7 @@ h1{font-size:22px}h2{font-size:16px;margin-top:28px}table{width:100%;border-coll
 <div class="card"><div class="label">💵 Renda mensal</div><div class="valor">${money(i)}</div></div>
 <div class="card"><div class="label">💸 Despesas</div><div class="valor">${money(e)}</div></div>
 <div class="card"><div class="label">💰 Sobra</div><div class="valor" style="color:${net>=0?'#166534':'#991b1b'}">${money(net)}</div></div>
-<div class="card"><div class="label">🏦 Patrimônio</div><div class="valor">${money(a)}</div></div><div class="card"><div class="label">💳 Dívidas (saldo)</div><div class="valor">${money(totalDividas)}</div></div><div class="card"><div class="label">🎯 Metas (alvo)</div><div class="valor">${money(totalMetas)}</div></div><div class="card"><div class="label">💳 Dívidas (saldo)</div><div class="valor">${money(totalDividas)}</div></div><div class="card"><div class="label">🎯 Metas (alvo)</div><div class="valor">${money(totalMetas)}</div></div>
+<div class="card"><div class="label">🏦 Patrimônio</div><div class="valor">${money(a)}</div></div><div class="card"><div class="label">💳 Dívidas (saldo)</div><div class="valor">${money(totalDividas)}</div></div><div class="card"><div class="label">🎯 Metas (alvo)</div><div class="valor">${money(totalMetas)}</div></div><div class="card"><div class="label">💰 Metas guardadas</div><div class="valor">${money(metasGuardadas)}</div></div>
 </div>
 <h2>📊 Despesas por categoria</h2>
 <table>${linhasCategorias||'<tr><td style="padding:8px;color:#999">Nenhuma despesa cadastrada</td></tr>'}</table>
@@ -4142,8 +4142,8 @@ async function exportarPDF(){
     const margemE=14,margemD=196;
 
     // ===== CABECALHO =====
-    doc.setFillColor(...ROXO);doc.rect(0,0,210,32,'F');
-    doc.setTextColor(255,255,255);doc.setFontSize(19);doc.setFont(undefined,'bold');
+    doc.setFillColor(255,255,255);doc.rect(0,0,210,32,'F');doc.setDrawColor(0,0,0);doc.rect(0,0,210,32,'S');
+    doc.setTextColor(0,0,0);doc.setFontSize(19);doc.setFont(undefined,'bold');
     doc.text('RESUMO FINANCEIRO',margemE,16);
     doc.setFontSize(10);doc.setFont(undefined,'normal');
     doc.text('Canivete Assistente · v'+APP_VERSION+' · Gerado em '+new Date().toLocaleDateString('pt-BR'),margemE,24);
@@ -4162,6 +4162,11 @@ async function exportarPDF(){
     cardResumo(margemE+larguraCard+4,'TOTAL DE DESPESAS',c.e,VERMELHO);
     cardResumo(margemE+(larguraCard+4)*2,'SOBRA DO MÊS',c.net,c.net>=0?VERDE:VERMELHO);
     y+=32;
+    const totalDividasPDF=sumMoney(d.dividas||[],x=>x.saldo),totalMetasPDF=sumMoney(d.goals||[],x=>x.target),metasGuardadasPDF=sumMoney(d.goals||[],x=>x.saved);
+    cardResumo(margemE,'PATRIMÔNIO',c.a,[0,0,0]);
+    cardResumo(margemE+larguraCard+4,'DÍVIDAS (SALDO)',totalDividasPDF,[0,0,0]);
+    cardResumo(margemE+(larguraCard+4)*2,'METAS (ALVO)',totalMetasPDF,[0,0,0]);
+    y+=32;cardResumo(margemE,'METAS GUARDADAS',metasGuardadasPDF,[0,0,0]);y+=32;
 
     // ===== TABELA DE DESPESAS =====
     doc.setFontSize(12.5);doc.setFont(undefined,'bold');doc.setTextColor(30,41,59);
@@ -5466,7 +5471,7 @@ Ex.: vou dar um tempo, estou sem suplemento, viagem, orientação profissional.'
 <script id="CANIVETE_V92_SCRIPT">
 (function(){
   'use strict';
-  const VERSION=String(window.APP_VERSION||window.CANIVETE_RELEASE_VERSION||(typeof APP_VERSION!=='undefined'?APP_VERSION:'8.73'));
+  const VERSION=String(window.APP_VERSION||window.CANIVETE_RELEASE_VERSION||(typeof APP_VERSION!=='undefined'?APP_VERSION:'8.74'));
 
   function sincronizarVersoes(){
     const side=document.getElementById('versaoTexto');
@@ -5564,7 +5569,7 @@ Ex.: vou dar um tempo, estou sem suplemento, viagem, orientação profissional.'
 <script id="CANIVETE_V93_SCRIPT">
 (function(){
   'use strict';
-  const VERSION=String(window.APP_VERSION||window.CANIVETE_RELEASE_VERSION||(typeof APP_VERSION!=='undefined'?APP_VERSION:'8.73'));
+  const VERSION=String(window.APP_VERSION||window.CANIVETE_RELEASE_VERSION||(typeof APP_VERSION!=='undefined'?APP_VERSION:'8.74'));
 
   function organizarMenu(){
     const side=document.getElementById('side');
@@ -5632,7 +5637,7 @@ Ex.: vou dar um tempo, estou sem suplemento, viagem, orientação profissional.'
 <script id="CANIVETE_V94_SCRIPT">
 (function(){
   'use strict';
-  const VERSION=String(window.APP_VERSION||window.CANIVETE_RELEASE_VERSION||(typeof APP_VERSION!=='undefined'?APP_VERSION:'8.73'));
+  const VERSION=String(window.APP_VERSION||window.CANIVETE_RELEASE_VERSION||(typeof APP_VERSION!=='undefined'?APP_VERSION:'8.74'));
   const MERGES=[
     {key:'perfilSaude',icon:'👤',label:'Perfil & Saúde',members:['perfil','saude'],defaultPage:'perfil',titles:{perfil:['👤 Perfil & Saúde','Dados pessoais, família e informações de saúde.'],saude:['👤 Perfil & Saúde','Medicamentos, suplementos, consultas e condições de saúde.']}},
     {key:'agendaDatas',icon:'📅',label:'Agenda & Datas',members:['calendario','datas'],defaultPage:'calendario',titles:{calendario:['📅 Agenda & Datas','Calendário, vencimentos e datas importantes.'],datas:['📅 Agenda & Datas','Aniversários, documentos, garantias e outras datas.']}},
@@ -5728,7 +5733,7 @@ Ex.: vou dar um tempo, estou sem suplemento, viagem, orientação profissional.'
 <script id="CANIVETE_V95_SCRIPT">
 (function(){
   'use strict';
-  const VERSION=String(window.APP_VERSION||window.CANIVETE_RELEASE_VERSION||(typeof APP_VERSION!=='undefined'?APP_VERSION:'8.73'));
+  const VERSION=String(window.APP_VERSION||window.CANIVETE_RELEASE_VERSION||(typeof APP_VERSION!=='undefined'?APP_VERSION:'8.74'));
 
   function escapeHtml(v){
     return String(v??'').replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]});
@@ -5844,7 +5849,7 @@ Ex.: vou dar um tempo, estou sem suplemento, viagem, orientação profissional.'
 <script id="CANIVETE_V96_SCRIPT">
 (function(){
   'use strict';
-  const VERSION=String(window.APP_VERSION||window.CANIVETE_RELEASE_VERSION||(typeof APP_VERSION!=='undefined'?APP_VERSION:'8.73'));
+  const VERSION=String(window.APP_VERSION||window.CANIVETE_RELEASE_VERSION||(typeof APP_VERSION!=='undefined'?APP_VERSION:'8.74'));
 
   const GROUPS=[
     {key:'financeiro',icon:'💰',label:'Financeiro',items:[
@@ -6095,7 +6100,7 @@ Ex.: vou dar um tempo, estou sem suplemento, viagem, orientação profissional.'
 <script id="CANIVETE_V97_SCRIPT">
 (function(){
   'use strict';
-  const VERSION=String(window.APP_VERSION||window.CANIVETE_RELEASE_VERSION||(typeof APP_VERSION!=='undefined'?APP_VERSION:'8.73'));
+  const VERSION=String(window.APP_VERSION||window.CANIVETE_RELEASE_VERSION||(typeof APP_VERSION!=='undefined'?APP_VERSION:'8.74'));
 
   function prepararAcoesDesktop(){
     const actions=document.querySelector('.top .actions');
@@ -6240,7 +6245,7 @@ Ex.: vou dar um tempo, estou sem suplemento, viagem, orientação profissional.'
 <script id="CANIVETE_V98_SCRIPT">
 (function(){
   'use strict';
-  const VERSION=String(window.APP_VERSION||window.CANIVETE_RELEASE_VERSION||(typeof APP_VERSION!=='undefined'?APP_VERSION:'8.73'));
+  const VERSION=String(window.APP_VERSION||window.CANIVETE_RELEASE_VERSION||(typeof APP_VERSION!=='undefined'?APP_VERSION:'8.74'));
   function syncQuickActions(){
     const dashboard=document.getElementById('dashboard');
     const focus=dashboard&&dashboard.querySelector('.focus');
@@ -6621,7 +6626,7 @@ Ex.: vou dar um tempo, estou sem suplemento, viagem, orientação profissional.'
 <script id="CANIVETE_V105_VERSION_VISIBLE_SCRIPT">
 (function(){
   'use strict';
-  const RELEASE=(typeof APP_VERSION!=='undefined'?APP_VERSION:'8.73');
+  const RELEASE=(typeof APP_VERSION!=='undefined'?APP_VERSION:'8.74');
   function garantirVersao(){
     const title=document.querySelector('.top h1');
     if(!title||!title.parentElement)return;
@@ -6837,7 +6842,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 <script id="CANIVETE_V108_CONSOLIDATION_SCRIPT">
 (function(){
   'use strict';
-  const RELEASE=(typeof APP_VERSION!=='undefined'?APP_VERSION:'8.73');
+  const RELEASE=(typeof APP_VERSION!=='undefined'?APP_VERSION:'8.74');
   function ensureVersion(){
     const top=document.querySelector('.top h1');
     if(top){
