@@ -507,7 +507,7 @@ body.category-page .prompt-text {
 @media(max-width:480px){
   main{padding-left:14px;padding-right:14px}
   .container{width:min(100%,calc(100% - 20px))}
-  .search input{height:60px;font-size:15px}
+  .search input{height:60px;font-size:16px}
   .section-title h2{font-size:24px}
 }
 
@@ -1206,7 +1206,7 @@ body.category-page .contador{
   .home-quick-access a{justify-content:center;min-height:44px}
   .quick button{min-height:44px;padding:9px 12px}
   .home-cta-primary,.home-cta-secondary,.home-cta-tertiary{min-height:48px}
-  .search input{height:56px;padding-right:82px;font-size:15px}
+  .search input{height:56px;padding-right:82px;font-size:16px}
 }
 
 /* ===== DELTA V1.19 — hierarchy/navigation ===== */
@@ -2041,3 +2041,10 @@ html,body{overflow-x:hidden;overflow-x:clip}
 .home-nav-group summary:focus-visible,.home-nav-group-links a:focus-visible{outline:3px solid var(--p);outline-offset:-3px}
 @media(max-width:700px){.home-navigation-groups{grid-template-columns:1fr;gap:8px;margin:12px 0 16px}.home-nav-group summary{min-height:64px;padding:12px}.home-nav-group-links a{min-height:48px;padding:12px}}
 @media(prefers-reduced-motion:reduce){.home-nav-chevron{transition:none}}
+
+
+/* V2.10 — campos de texto mobile sem zoom involuntario no iOS */
+@media(max-width:900px){
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select{font-size:16px!important}
+  .home-quick-access a{min-height:44px}
+}
