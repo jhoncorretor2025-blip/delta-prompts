@@ -1,8 +1,8 @@
 // ==============================
 // MENU LOADER + CONTROLES
 // ==============================
-// DELTA SITE VERSION: V2.09
-window.DELTA_SITE_VERSION='V2.09';
+// DELTA SITE VERSION: V2.10
+window.DELTA_SITE_VERSION='V2.10';
 // ===== PREFERÊNCIAS DE ACESSIBILIDADE GLOBAIS V2.05 =====
 (function(){
   var KEY='deltaA11yPreferences';
@@ -668,7 +668,7 @@ window.deltaRegistrarLog=function(texto){
   if(document.body)criarBotao();else document.addEventListener('DOMContentLoaded',criarBotao,{once:true});
 })();
 (function(){
-  var st=document.createElement('style');st.textContent='.delta-bottom-nav{display:none}@media(max-width:760px){.delta-bottom-nav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;z-index:1000;left:10px;right:10px;bottom:10px;background:#fff;border:1px solid #e5e7eb;border-radius:17px;box-shadow:0 12px 35px rgba(25,28,65,.18);overflow:hidden}.delta-bottom-nav a,.delta-bottom-nav button{border:0;background:#fff;padding:10px 4px;text-align:center;text-decoration:none;color:#202236;font-size:11px;font-weight:800;font-family:inherit;cursor:pointer}.delta-bottom-nav span{display:block;font-size:20px;margin-bottom:2px}body:has(.delta-bottom-nav){padding-bottom:78px}}[data-theme="dark"] .delta-bottom-nav,[data-theme="dark"] .delta-bottom-nav a,[data-theme="dark"] .delta-bottom-nav button{background:var(--bg-card,#16213e);border-color:rgba(255,255,255,.12);color:var(--text-primary,#eaeaea)}.delta-bottom-nav a.active,.delta-bottom-nav button.active{background:#eef2ff;color:#5b5ce2;font-weight:900}.delta-bottom-nav [aria-current="page"]{box-shadow:inset 0 0 0 1px rgba(91,92,226,.12)}';document.head.appendChild(st);
+  var st=document.createElement('style');st.textContent='.delta-bottom-nav{display:none}@media(max-width:760px){.delta-bottom-nav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;z-index:1000;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));background:#fff;border:1px solid #e5e7eb;border-radius:17px;box-shadow:0 12px 35px rgba(25,28,65,.18);overflow:hidden}.delta-bottom-nav a,.delta-bottom-nav button{border:0;background:#fff;padding:10px 4px;text-align:center;text-decoration:none;color:#202236;font-size:11px;font-weight:800;font-family:inherit;cursor:pointer}.delta-bottom-nav span{display:block;font-size:20px;margin-bottom:2px}body:has(.delta-bottom-nav){padding-bottom:calc(78px + env(safe-area-inset-bottom))}}[data-theme="dark"] .delta-bottom-nav,[data-theme="dark"] .delta-bottom-nav a,[data-theme="dark"] .delta-bottom-nav button{background:var(--bg-card,#16213e);border-color:rgba(255,255,255,.12);color:var(--text-primary,#eaeaea)}.delta-bottom-nav a.active,.delta-bottom-nav button.active{background:#eef2ff;color:#5b5ce2;font-weight:900}.delta-bottom-nav [aria-current="page"]{box-shadow:inset 0 0 0 1px rgba(91,92,226,.12)}';document.head.appendChild(st);
   if(document.querySelector('.delta-bottom-nav'))return;
   var nav=document.createElement('nav');
   nav.className='delta-bottom-nav';
