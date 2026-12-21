@@ -22,7 +22,7 @@ textarea{min-height:180px;resize:vertical}
 .actions{display:flex;gap:10px;margin-top:20px}
 .btn{flex:1;border:none;padding:14px;border-radius:12px;font-weight:700;cursor:pointer}
 .salvar{background:#5b5ce2;color:#fff}
-.limpar{background:#ececec}
+.limpar{background:#ececec}.copiar-preview{background:#5b5ce2;color:#fff}
 @media(max-width:700px){.actions{flex-direction:column}}
 </style>
 </head>
@@ -62,7 +62,7 @@ textarea{min-height:180px;resize:vertical}
 <textarea id="conteudo" placeholder="Digite seu prompt aqui..." oninput="atualizarPreview()"></textarea>
 <div class="info"><span id="chars">0 caracteres</span></div>
 </div>
-<div class="preview" id="preview">Pré-visualização aparecerá aqui...</div>
+<div class="preview" id="preview">Pré-visualização aparecerá aqui...</div><button type="button" class="btn copiar-preview" onclick="copiarPreview()">📋 Copiar prévia</button>
 <div class="actions">
 <button class="btn limpar" onclick="limparCampos()">🗑 Limpar</button>
 <button class="btn salvar" onclick="salvarPrompt()">💾 Salvar Prompt</button>
@@ -80,6 +80,7 @@ preview.textContent=texto||'Pré-visualização aparecerá aqui...';
 chars.textContent=texto.length+' caracteres';
 localStorage.setItem('rascunhoPrompt',texto);
 }
+async function copiarPreview(){const text=conteudo.value.trim(),btn=document.querySelector('.copiar-preview');if(!text){btn.textContent='⚠️ Digite um prompt primeiro';setTimeout(()=>btn.textContent='📋 Copiar prévia',1800);return}let ok=false;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);ok=true}}catch(e){}if(!ok){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{ok=document.execCommand('copy')}catch(e){}t.remove()}btn.textContent=ok?'✅ Copiado!':'⚠️ Não foi possível copiar';setTimeout(()=>btn.textContent='📋 Copiar prévia',1800)}
 function limparCampos(){
 titulo.value='';objetivo.value='';conteudo.value='';
 localStorage.removeItem('rascunhoPrompt');

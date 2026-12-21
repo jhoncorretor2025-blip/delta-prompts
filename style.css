@@ -964,7 +964,8 @@ body.category-page .card .tags{
    Ajustes somente para desktop; regras mobile existentes preservadas.
    ========================================================= */
 @media(min-width:1201px){
-  #menu{flex-basis:232px;width:232px}
+  #menu{flex:0 0 280px;flex-basis:280px;width:280px}
+  #menu .sidebar{padding-left:23px;padding-right:23px}
   main{padding-left:clamp(28px,3vw,56px);padding-right:clamp(28px,3vw,56px)}
   main>h1,main>p,body.category-page main>section,body.category-page main>.top-bar,
   body.category-page main>.filtros-container,body.category-page main>.toolbar-extra,

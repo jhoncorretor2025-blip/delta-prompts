@@ -1,3 +1,8 @@
+## Site Delta Prompts V2.19 — copiar, menu desktop e metadados sociais
+- Adiciona botões de cópia com feedback na Central Gemini, Ajuda, Novidades e prévia do Cadastro; preserva os botões já existentes nas páginas de categorias e na Biblioteca.
+- Amplia o menu lateral para 280 px em desktops acima de 1200 px, sem alterar os breakpoints de tablet e mobile.
+- Adiciona metadados Open Graph e Twitter às páginas de Ajuda, Biblioteca, Novidades, Cadastro e Central Gemini, incluindo título, descrição e imagem HTTPS.
+
 # Changelog — Delta Prompts
 
 ## Canivete Financeiro v8.74 — Exportação e resumo confiáveis
