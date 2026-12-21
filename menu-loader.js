@@ -1,8 +1,8 @@
 // ==============================
 // MENU LOADER + CONTROLES
 // ==============================
-// DELTA SITE VERSION: V2.18
-window.DELTA_SITE_VERSION='V2.18';
+// DELTA SITE VERSION: V2.20
+window.DELTA_SITE_VERSION='V2.20';
 // ===== PREFERÊNCIAS DE ACESSIBILIDADE GLOBAIS =====
 (function(){
   var KEY='deltaA11yPreferences';
