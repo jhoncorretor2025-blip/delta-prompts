@@ -9,6 +9,11 @@
 
 # Changelog — Delta Prompts
 
+## Canivete Financeiro v8.75 — versão e estados de cálculo confiáveis
+- Atualiza a versão geral para v8.75 e mantém o selo visível no topo sincronizado com a versão do aplicativo.
+- O resumo de backup deixa de ocultar falhas de leitura: informa quando não foi possível ler os dados e quando ainda não há dados salvos, sem alterar nem remover chaves existentes.
+- Mantém a sugestão de água com mensagens explícitas quando falta peso válido no perfil ou ocorre erro de leitura/aplicação, evitando deixar o texto inicial de cálculo sem explicação.
+
 ## Canivete Financeiro v8.74 — Exportação e resumo confiáveis
 - Protege CSV contra fórmulas, trata aspas e quebras de linha, exporta valores em padrão brasileiro e importa os campos e valores sem perder milhar e centavos.
 - Unifica resumo TXT/PDF/compartilhável com `calc()`, inclui patrimônio, dívidas, metas, data e versão; nomes dos arquivos recebem data local.
