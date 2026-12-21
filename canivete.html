@@ -897,7 +897,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{
 </nav>
 <button class="mobile" type="button" onclick="toggleMenu()" aria-label="Abrir menu">☰ Menu</button>
 <script>
-const APP_VERSION='8.74';const KEY='canivete-assistente-v9';let expenseView=localStorage.getItem('canivete-expense-view')||'category';
+const APP_VERSION='8.75';const KEY='canivete-assistente-v9';let expenseView=localStorage.getItem('canivete-expense-view')||'category';
 const defaults=[['Moradia','🏠','moradia'],['Alimentação','🍔','alimentacao'],['Transporte','🚗','transporte'],['Água','💧','moradia'],['Energia','⚡','moradia'],['Uber','🚕','transporte'],['Besteiras','🍫','lazer'],['Telefone','📱','tecnologia'],['Internet','🌐','tecnologia'],['Netflix','🎬','tecnologia'],['Aluguel / Financiamento','🏠','moradia'],['Condomínio','🏢','moradia'],['Saúde / Farmácia','💊','saude'],['Academia','🏋️','saude'],['Roupas e Calçados','👕','pessoal'],['Higiene e Cuidados Pessoais','🧴','pessoal'],['Lazer e Entretenimento','🎮','lazer'],['Bares e Restaurantes','🍻','lazer'],['Compras para Casa','🛒','casa'],['Pets / Animais','🐶','pets'],['Manutenção do Veículo','🔧','transporte'],['Combustível','⛽','transporte'],['Educação / Cursos','📚','educacao'],['Cartão de Crédito / Parcelamentos','💳','financeiro'],['Seguros','🛡️','financeiro'],['Impostos e Taxas','🧾','financeiro'],['Investimentos','💰','financeiro'],['Empréstimos / Financiamentos','🏦','financeiro'],['Presentes','🎁','lazer'],['Viagens','✈️','lazer'],['Barbearia / Salão','💇','pessoal'],['Aplicativos e Assinaturas','📱','tecnologia'],['Manutenção da Casa','🔧','casa'],['Emergências / Imprevistos','🆘','emergencias'],['Médico / Consultas','🩺','saude'],['Exames','🔬','saude'],['Remédios','💉','saude'],['Assinaturas de IA (ChatGPT, Claude, etc)','🤖','tecnologia'],['IPTU (Imposto do Imóvel)','🏠','moradia'],['IPVA (Imposto do Veículo)','🚗','transporte'],['Troca de Óleo da Moto','🛠️','transporte']];
 const cats={moradia:['🏠','Moradia'],alimentacao:['🍔','Alimentação'],transporte:['🚗','Transporte'],saude:['❤️','Saúde e Bem-estar'],pessoal:['👤','Pessoal'],lazer:['🎮','Lazer e Entretenimento'],casa:['🏡','Casa'],pets:['🐶','Pets / Animais'],tecnologia:['📱','Tecnologia e Assinaturas'],educacao:['📚','Educação'],financeiro:['💳','Financeiro'],emergencias:['🆘','Emergências / Imprevistos']};
 function backupChaveCorrompidaCanivete(chave,bruto){if(bruto==null)return;try{localStorage.setItem(chave+'.backup-'+Date.now(),bruto);return true}catch(err){console.warn('[Canivete] Cópia corrompida não pôde ser preservada',err);return false}}
@@ -1191,12 +1191,16 @@ function importarBackupCompleto(arquivo){
 
 // V8.35: mostra o que entra no backup antes de baixar
 async function renderResumoBackup(){
-  renderUltimoBackupExportado();
   const el=document.getElementById('backupResumoModulos');if(!el)return;
-  let amostras=0,videos=0;
-  try{amostras=(await backupLerBanco(BACKUP_BANCOS.amostrasVoz)).length}catch(e){}
-  try{const db=await backupAbrirBanco(BACKUP_BANCOS.gravacoesTeleprompter);if(db){videos=await new Promise(function(r){const q=db.transaction('videos').objectStore('videos').count();q.onsuccess=function(){r(q.result)};q.onerror=function(){r(0)}});db.close()}}catch(e){}
-  const roteiros=backupContarLista('canivete.teleprompter.scripts.v1'),hist=backupContarLista('canivete.voice.master.generation-history.v1');
+  renderUltimoBackupExportado();
+  el.textContent='Verificando os dados disponíveis para o backup…';
+  let amostras=0,videos=0,roteiros=0,hist=0,erro=false;
+  try{amostras=(await backupLerBanco(BACKUP_BANCOS.amostrasVoz)).length}catch(e){erro=true;console.warn('[Canivete] Não foi possível ler as amostras de voz para o resumo do backup.',e)}
+  try{const db=await backupAbrirBanco(BACKUP_BANCOS.gravacoesTeleprompter);if(db){videos=await new Promise(function(resolve){const tx=db.transaction('videos','readonly'),q=tx.objectStore('videos').count();q.onsuccess=function(){resolve(q.result||0)};q.onerror=function(){resolve(null)};tx.onerror=function(){resolve(null)}});db.close();if(videos===null){erro=true;videos=0}}}catch(e){erro=true;console.warn('[Canivete] Não foi possível ler as gravações para o resumo do backup.',e)}
+  try{roteiros=backupContarLista('canivete.teleprompter.scripts.v1');hist=backupContarLista('canivete.voice.master.generation-history.v1')}catch(e){erro=true;console.warn('[Canivete] Não foi possível contar listas do backup.',e)}
+  if(erro){el.textContent='⚠️ Não foi possível ler todos os dados salvos para montar este resumo. Seus dados originais foram mantidos; tente recarregar a página ou exportar um backup para conferir.';return}
+  let chaves=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.toLowerCase().includes('canivete')&&BACKUP_CHAVES_FORA.indexOf(k)<0)chaves++}}catch(e){el.textContent='⚠️ O navegador bloqueou a leitura do armazenamento local. Nenhum dado foi alterado; confira as permissões do navegador.';return}
+  if(!chaves&&!amostras&&!videos&&!roteiros&&!hist){el.textContent='Sem dados salvos ainda — cadastre ou adicione informações no Canivete para incluí-las no backup.';return}
   el.innerHTML='<b>O que vai no arquivo:</b> 💰 financeiro, 🏋️ academia, ❤️ saúde, 🔐 senhas, 🗓️ rotinas, 👥 contatos e links'+
     ' · 🎬 <b>'+roteiros+'</b> roteiro(s) do Teleprompter · 🎙️ <b>'+amostras+'</b> amostra(s) de voz e <b>'+hist+'</b> registro(s) de geração da Clonagem de Voz'+
     (videos?' · 📹 '+videos+' gravação(ões) de vídeo (só se marcar abaixo)':'');
@@ -5472,7 +5476,7 @@ Ex.: vou dar um tempo, estou sem suplemento, viagem, orientação profissional.'
 <script id="CANIVETE_V92_SCRIPT">
 (function(){
   'use strict';
-  const VERSION=String(window.APP_VERSION||window.CANIVETE_RELEASE_VERSION||(typeof APP_VERSION!=='undefined'?APP_VERSION:'8.74'));
+  const VERSION=String(window.APP_VERSION||window.CANIVETE_RELEASE_VERSION||(typeof APP_VERSION!=='undefined'?APP_VERSION:'8.75'));
 
   function sincronizarVersoes(){
     const side=document.getElementById('versaoTexto');
