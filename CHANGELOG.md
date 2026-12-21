@@ -1,3 +1,7 @@
+## Site Delta Prompts V2.20 — versão visível e metadados sociais
+- Corrige todos os indicadores públicos da versão global na home para V2.20, incluindo selo do topo, rodapé, metadado de versão e cache do menu.
+- Completa e padroniza Open Graph/Twitter na Biblioteca, Novidades e Cadastro; confere e padroniza também Home, Ajuda e Central Gemini com URLs canônicas e imagem HTTPS.
+
 ## Site Delta Prompts V2.19 — copiar, menu desktop e metadados sociais
 - Adiciona botões de cópia com feedback na Central Gemini, Ajuda, Novidades e prévia do Cadastro; preserva os botões já existentes nas páginas de categorias e na Biblioteca.
 - Amplia o menu lateral para 280 px em desktops acima de 1200 px, sem alterar os breakpoints de tablet e mobile.
